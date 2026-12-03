@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 control 'SV-220537' do
   title 'The Cisco switch must be configured to enforce a minimum 15-character password length.'
   desc 'Password complexity, or strength, is a measure of the effectiveness of a password in resisting attempts at guessing and brute-force attacks. Password length is one factor of several that helps to determine strength and how long it takes to crack a password.
@@ -29,4 +31,16 @@ SW1(config-cc-policy)#exit'
   tag legacy: ['SV-110529', 'V-101425']
   tag cci: ['CCI-004066']
   tag nist: ['IA-5 (1) (h)']
+
+  evidence = ndm_evidence
+  minimum = input('password_min_length')
+
+  describe 'The Common Criteria policies assigned to local accounts' do
+    it "should enforce min-length of at least #{minimum}" do
+      config = evidence.config
+      issue = NdmLocalAccess.policy_minimum_issue(config, 'min-length', minimum)
+      expect(issue).to be_nil, issue
+      evidence.manual_review NdmLocalAccess::HASH_PROVISIONING_REVIEW if NdmLocalAccess.hashed_local_credentials?(config)
+    end
+  end
 end

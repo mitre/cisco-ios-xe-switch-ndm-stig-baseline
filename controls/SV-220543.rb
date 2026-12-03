@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 control 'SV-220543' do
   title 'The Cisco switch must only store cryptographic representations of passwords.'
   desc 'Passwords need to be protected at all times, and encryption is the standard method for protecting passwords. If passwords are not encrypted, they can be plainly read (i.e., clear text) and easily compromised.
@@ -33,4 +35,13 @@ SW4(config)#end'
   tag legacy: ['SV-110541', 'V-101437']
   tag cci: ['CCI-004062', 'CCI-004910']
   tag nist: ['IA-5 (1) (d)', 'SC-28 (3)']
+
+  evidence = ndm_evidence
+
+  describe 'Stored administrative credentials' do
+    it 'should enable password encryption, configure an enable secret and protect stored passwords' do
+      issues = NdmLocalAccess.credential_issues(evidence.config)
+      expect(issues).to be_empty, issues.join(' ')
+    end
+  end
 end
