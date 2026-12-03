@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 control 'SV-220556' do
   title 'The Cisco switch must be configured to implement cryptographic mechanisms to protect the confidentiality of remote maintenance sessions.'
   desc 'This requires the use of secure protocols instead of their unsecured counterparts, such as SSH instead of telnet, SCP instead of FTP, and HTTPS instead of HTTP. If unsecured protocols (lacking cryptographic mechanisms) are used for sessions, the contents of those sessions will be susceptible to eavesdropping, potentially putting sensitive data (including administrator passwords) at risk of compromise and potentially allowing hijacking of maintenance sessions.'
@@ -22,4 +24,17 @@ SW1(config)#iip ssh server algorithm encryption aes256-ctr aes192-ctr aes128-ctr
   tag legacy: ['SV-110567', 'V-101463']
   tag cci: ['CCI-003123']
   tag nist: ['MA-4 (6)']
+
+  evidence = ndm_evidence
+  approved = input('approved_ssh_ciphers')
+  records = input('fips_validation_records')
+  describe 'SSHv2 server ciphers' do
+    it 'offers only approved ciphers under a validated cryptographic module' do
+      version_two, algorithms = NdmCrypto.ssh_algorithms(evidence, 'encryption')
+      expect(version_two).to be(true), 'SSHv2 must be the only enabled protocol version.'
+      expect(algorithms).not_to be_empty
+      expect(algorithms - approved).to be_empty
+      evidence.manual_review 'Supply applicable SSH cryptographic module and operating-mode validation evidence in fips_validation_records.' unless NdmCrypto.validation_record(evidence, records, 'ssh')
+    end
+  end
 end

@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 control 'SV-220549' do
   title 'The Cisco switch must be configured to synchronize its clock with the primary and secondary time sources using redundant authoritative time sources.'
   desc 'The loss of connectivity to a particular authoritative time source will result in the loss of time synchronization (free-run mode) and increasingly inaccurate time stamps on audit events and other functions.
@@ -27,4 +29,18 @@ SW2(config)#ntp server y.y.y.y'
   tag legacy: ['SV-110553', 'V-101449']
   tag cci: ['CCI-001889', 'CCI-001890', 'CCI-004928', 'CCI-004922', 'CCI-004923']
   tag nist: ['AU-8 b', 'AU-8 b', 'SC-45 (2) (a)', 'SC-45', 'SC-45 (1) (a)']
+
+  evidence = ndm_evidence
+  minimum = input('minimum_ntp_sources')
+  sites = input('ntp_authoritative_sites')
+  describe 'Redundant authoritative NTP sources' do
+    it 'uses distinct approved sources in different geographic regions' do
+      hosts = NdmCrypto.ntp_sources(evidence.config.lines).map(&:first).uniq
+      expect(hosts.length).to be >= minimum
+      evidence.manual_review 'Supply ntp_authoritative_sites to verify authority and geographic diversity.' if sites.empty?
+      regions = sites.transform_keys { |host| NdmCrypto.endpoint(host) }.values_at(*hosts)
+      expect(regions.all? { |region| region.is_a?(String) && !region.strip.empty? }).to be(true), 'An NTP source lacks an approved geographic site.'
+      expect(regions.map { |region| region.strip.downcase }.uniq.length).to be >= 2
+    end
+  end
 end

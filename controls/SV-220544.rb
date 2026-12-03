@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 control 'SV-220544' do
   title 'The Cisco switch must be configured to terminate all network connections associated with device management after five minutes of inactivity.'
   desc 'Terminating an idle session within a short time period reduces the window of opportunity for unauthorized personnel to take control of a management session enabled on the console or console port that has been left unattended. In addition, quickly terminating an idle session will also free up resources committed by the managed network element.
@@ -37,4 +39,16 @@ SW2(config)#ip http timeout-policy idle 300 life nnnn requests nn'
   tag legacy: ['SV-110543', 'V-101439']
   tag cci: ['CCI-001133']
   tag nist: ['SC-10']
+
+  evidence = ndm_evidence
+  maximum = input('management_idle_timeout_seconds')
+
+  describe 'Management session idle timeouts' do
+    it "should terminate every active management path after at most #{maximum} seconds" do
+      limits = NdmLocalAccess.idle_limits(evidence.config)
+      expect(limits).not_to be_empty, 'No active management path provided an idle timeout.'
+      outside = limits.filter_map { |path, seconds| "#{path} (#{seconds} seconds)" unless seconds.between?(1, maximum) }
+      expect(outside).to be_empty, "Idle timeout is outside the required range of 1 to #{maximum} seconds on #{outside.join(', ')}."
+    end
+  end
 end

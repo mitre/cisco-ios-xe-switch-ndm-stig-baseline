@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 control 'SV-220529' do
   title 'The Cisco switch must produce audit records containing information to establish where the events occurred.'
   desc 'In order to compile an accurate risk assessment and provide forensic analysis, it is essential for security personnel to know where events occurred, such as device hardware components, device software modules, session identifiers, filenames, host names, and functionality.
@@ -26,4 +28,14 @@ SW1(config-ext-nacl)#deny icmp any any log-input'
   tag legacy: ['SV-110513', 'V-101409']
   tag cci: ['CCI-000132']
   tag nist: ['AU-3 c']
+
+  evidence = ndm_evidence
+  describe 'Interface access-list logging' do
+    it 'resolves every interface-bound ACL and records ingress information for every explicit deny' do
+      config = evidence.config
+      evidence.manual_review 'Verify interface ACL bindings; no interface sections were available.' if config.sections(/^interface /).empty?
+      issues = NdmAccess.interface_acl_issues(config)
+      expect(issues).to be_empty, issues.join('. ')
+    end
+  end
 end

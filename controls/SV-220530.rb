@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 control 'SV-220530' do
   title 'The Cisco switch must be configured to generate audit records containing the full-text recording of privileged commands.'
   desc 'Reconstruction of harmful events or forensic analysis is not possible if audit records do not contain enough information.
@@ -33,4 +35,11 @@ SW4(config-archive-log-cfg)#end'
   tag legacy: ['SV-110515', 'V-101411']
   tag cci: ['CCI-000135']
   tag nist: ['AU-3 (1)']
+
+  evidence = ndm_evidence
+  describe 'Audit logging for full-text configuration commands' do
+    it 'enables logging under archive log config' do
+      expect(NdmAccess.archive_logging?(evidence.config)).to be(true), NdmAccess::ARCHIVE_LOGGING_REQUIRED
+    end
+  end
 end

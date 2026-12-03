@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 control 'SV-220552' do
   title 'The Cisco switch must be configured to authenticate SNMP messages using a FIPS-validated Keyed-Hash Message Authentication Code (HMAC).'
   desc 'Without authenticating devices, unidentified or unknown devices may be introduced, thereby facilitating malicious activity. Bidirectional authentication provides stronger safeguards to validate the identity of other devices for connections that are of greater risk.
@@ -39,4 +41,17 @@ SW4(config)#snmp-server host x.x.x.x version 3 auth V3USER'
   tag legacy: ['SV-110559', 'V-101455']
   tag cci: ['CCI-001967']
   tag nist: ['IA-3 (1)']
+
+  evidence = ndm_evidence
+  approved = input('approved_snmp_authentication')
+  records = input('fips_validation_records')
+  describe 'SNMPv3 authentication' do
+    it 'uses approved authentication on every user, group and notification path' do
+      lines = evidence.config.lines
+      users = evidence.show('show snmp user')
+      issue = NdmCrypto.snmp_issue(lines, users, :authentication, approved)
+      expect(issue).to be_nil, issue
+      evidence.manual_review 'Supply applicable SNMP cryptographic module and operating-mode validation evidence in fips_validation_records.' unless NdmCrypto.validation_record(evidence, records, 'snmp')
+    end
+  end
 end
