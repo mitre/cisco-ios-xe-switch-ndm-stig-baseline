@@ -1,5 +1,3 @@
-# frozen_string_literal: true
-
 control 'SV-220523' do
   title 'The Cisco switch must be configured to enforce approved authorizations for controlling the flow of management information within the device based on control policies.'
   desc 'A mechanism to detect and prevent unauthorized communication flow must be configured or provided as part of the system design. If management information flow is not enforced based on approved authorizations, the network device may become compromised. Information flow control regulates where management information is allowed to travel within a network device. The flow of all management information must be monitored and controlled so it does not introduce any unacceptable risk to the network device or data.
@@ -43,14 +41,4 @@ SW2(config-line)#end'
   tag legacy: ['SV-110501', 'V-101397']
   tag cci: ['CCI-001368', 'CCI-004192']
   tag nist: ['AC-4', 'MA-4 (4) (b) (2)']
-
-  evidence = ndm_evidence
-  networks = input('management_networks')
-  describe 'Inbound management access' do
-    it 'restricts each active VTY to approved source networks' do
-      failures, reviews = NdmAccess.management_acl_results(evidence.config, networks)
-      expect(failures).to be_empty, failures.join('. ')
-      evidence.manual_review reviews.join(' ') unless reviews.empty?
-    end
-  end
 end

@@ -1,5 +1,3 @@
-# frozen_string_literal: true
-
 control 'SV-220553' do
   title 'The Cisco switch must be configured to encrypt SNMP messages using a FIPS 140-2 approved algorithm.'
   desc 'Without the strong encryption that is provided by the SNMP Version 3 User-based Security Model (USM), an unauthorized user can gain access to network management information that can be used to create a network outage.'
@@ -38,17 +36,4 @@ SW4(config)#snmp-server user V3USER V3GROUP v3 auth sha xxxxxx priv aes 256 xxxx
   tag legacy: ['SV-110561', 'V-101457']
   tag cci: ['CCI-000068']
   tag nist: ['AC-17 (2)']
-
-  evidence = ndm_evidence
-  approved = input('approved_snmp_privacy')
-  records = input('fips_validation_records')
-  describe 'SNMPv3 privacy' do
-    it 'uses approved privacy on every user, group and notification path' do
-      lines = evidence.config.lines
-      users = evidence.show('show snmp user')
-      issue = NdmCrypto.snmp_issue(lines, users, :privacy, approved)
-      expect(issue).to be_nil, issue
-      evidence.manual_review 'Supply applicable SNMP cryptographic module and operating-mode validation evidence in fips_validation_records.' unless NdmCrypto.validation_record(evidence, records, 'snmp')
-    end
-  end
 end

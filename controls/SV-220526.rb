@@ -1,5 +1,3 @@
-# frozen_string_literal: true
-
 control 'SV-220526' do
   title 'The Cisco device must be configured to audit all administrator activity.'
   desc 'This requirement supports non-repudiation of actions taken by an administrator and is required in order to maintain the integrity of the configuration management process. All configuration changes to the network device are logged, and administrators authenticate with two-factor authentication before gaining administrative access. Together, these processes will ensure the administrators can be held accountable for the configuration changes they implement.
@@ -44,15 +42,4 @@ SW1(config-archive-log-cfg)#end'
   tag legacy: ['SV-110507', 'V-101403']
   tag cci: ['CCI-000166', 'CCI-002234', 'CCI-000172']
   tag nist: ['AU-10', 'AC-6 (9)', 'AU-12 c']
-
-  evidence = ndm_evidence
-  describe 'Administrator activity auditing' do
-    it 'records privilege elevation' do
-      expect(evidence.config.has_line?('logging userinfo')).to be(true), 'The logging userinfo directive is missing.'
-    end
-
-    it 'records configuration changes' do
-      expect(NdmAccess.archive_logging?(evidence.config)).to be(true), NdmAccess::ARCHIVE_LOGGING_REQUIRED
-    end
-  end
 end

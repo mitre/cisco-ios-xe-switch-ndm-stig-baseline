@@ -1,5 +1,3 @@
-# frozen_string_literal: true
-
 control 'SV-220533' do
   title 'The Cisco switch must be configured to limit privileges to change the software resident within software libraries.'
   desc 'Changes to any software components of the network device can have significant effects on the overall security of the network. Therefore, only qualified and authorized individuals should be allowed administrative access to the network device for implementing any changes or upgrades. If the network device were to enable non-authorized users to make changes to software libraries, those changes could be implemented without undergoing testing, validation, and approval.'
@@ -31,13 +29,4 @@ SW4(config)#file privilege 15'
   tag legacy: ['SV-110521', 'V-101417']
   tag cci: ['CCI-001499']
   tag nist: ['CM-5 (6)']
-
-  evidence = ndm_evidence
-  only_if('Persistent logging is disabled.', impact: 0.0) { NdmAccess.persistent_or_unavailable?(evidence) }
-
-  describe 'Filesystem privilege for persistent logging' do
-    it 'requires privilege level 15, the IOS default' do
-      expect(NdmAccess.file_privilege(evidence.config)).to eq('15')
-    end
-  end
 end

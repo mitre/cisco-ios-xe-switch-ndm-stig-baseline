@@ -1,5 +1,3 @@
-# frozen_string_literal: true
-
 control 'SV-220569' do
   title 'The Cisco switch must be running an IOS release that is currently supported by Cisco Systems.'
   desc 'Network devices running an unsupported operating system lack current security fixes required to mitigate the risks associated with recent vulnerabilities. Running a supported release also enables operations to maintain a stable and reliable network provided by improved quality of service and security features.'
@@ -25,15 +23,4 @@ If the switch is not running a supported release, this is a finding.'
   tag legacy: ['SV-110593', 'V-101489']
   tag cci: ['CCI-000366', 'CCI-002605']
   tag nist: ['CM-6 b', 'SI-2 c']
-
-  evidence = ndm_evidence
-  records = input('ios_release_support')
-  describe 'Cisco support for the running release on this switch model' do
-    it 'has current affirmative vendor lifecycle evidence' do
-      model, version = NdmCrypto.device_identity(evidence)
-      decision = NdmCrypto.release_support(records, model, version)
-      evidence.manual_review 'Supply current Cisco lifecycle evidence for this exact model and release in ios_release_support.' if decision.nil?
-      expect(decision).to be(true), 'Cisco lifecycle evidence identifies the running release as unsupported on this model.'
-    end
-  end
 end

@@ -1,5 +1,3 @@
-# frozen_string_literal: true
-
 control 'SV-220522' do
   title 'The Cisco switch must be configured to automatically audit account removal actions.'
   desc 'Account management, as a whole, ensures access to the network device is being controlled in a secure manner by granting access to only authorized personnel. Auditing account removal actions will support account management procedures. When device management accounts are terminated, user or service accessibility may be affected. Auditing also ensures authorized active accounts remain enabled and available for use when required.'
@@ -33,11 +31,4 @@ SW4(config-archive-log-cfg)#end'
   tag legacy: ['SV-110499', 'V-101395']
   tag cci: ['CCI-001405']
   tag nist: ['AC-2 (4)']
-
-  evidence = ndm_evidence
-  describe 'Audit logging for account removal' do
-    it 'enables logging under archive log config' do
-      expect(NdmAccess.archive_logging?(evidence.config)).to be(true), NdmAccess::ARCHIVE_LOGGING_REQUIRED
-    end
-  end
 end

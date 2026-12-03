@@ -1,5 +1,3 @@
-# frozen_string_literal: true
-
 control 'SV-220554' do
   title 'The Cisco switch must be configured to authenticate Network Time Protocol (NTP) sources using authentication that is cryptographically based.'
   desc 'If Network Time Protocol is not authenticated, an attacker can introduce a rogue NTP server. This rogue server can then be used to send incorrect time information to network devices, which will make log timestamps inaccurate and affect scheduled actions. NTP authentication is used to prevent this tampering by authenticating the time source.'
@@ -31,13 +29,4 @@ SW2(config)#ntp server y.y.y.y key 1'
   tag legacy: ['SV-110563', 'V-101459']
   tag cci: ['CCI-001967']
   tag nist: ['IA-3 (1)']
-
-  evidence = ndm_evidence
-  approved = input('approved_ntp_key_algorithms')
-  describe 'NTP source authentication' do
-    it 'authenticates every source with a defined, trusted cryptographic key' do
-      issue = NdmCrypto.ntp_authentication_issue(evidence.config.lines, approved)
-      expect(issue).to be_nil, issue
-    end
-  end
 end

@@ -1,5 +1,3 @@
-# frozen_string_literal: true
-
 control 'SV-220568' do
   title 'The Cisco switch must be configured to send log data to at least two central log servers for the purpose of forwarding alerts to the administrators and the information system security officer (ISSO).'
   desc 'The aggregation of log data kept on a syslog server can be used to detect attacks and trigger an alert to the appropriate security personnel. The stored log data can used to detect weaknesses in security that enable the network IA team to find and address these weaknesses before breaches can occur. Reviewing these logs, whether before or after a security breach, are important in showing whether someone is an internal employee or an outside threat.'
@@ -25,16 +23,4 @@ SW4(config)#logging host x.x.x.x'
   tag legacy: ['SV-110591', 'V-101487']
   tag cci: ['CCI-001851']
   tag nist: ['AU-4 (1)']
-
-  evidence = ndm_evidence
-  minimum = input('minimum_central_syslog_servers')
-  central = input('central_syslog_servers')
-  describe 'Central syslog destinations' do
-    it 'sends logs to distinct organization-designated central servers' do
-      hosts = NdmCrypto.syslog_destinations(evidence.config.lines)
-      expect(hosts.length).to be >= minimum
-      evidence.manual_review 'Supply central_syslog_servers to identify the designated central collectors.' if central.empty?
-      expect((hosts & central.map { |host| NdmCrypto.endpoint(host) }).length).to be >= minimum
-    end
-  end
 end

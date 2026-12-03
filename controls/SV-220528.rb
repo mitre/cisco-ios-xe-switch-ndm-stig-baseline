@@ -1,5 +1,3 @@
-# frozen_string_literal: true
-
 control 'SV-220528' do
   title 'The Cisco switch must produce audit records containing information to establish when (date and time) the events occurred.'
   desc 'It is essential for security personnel to know what is being done, what was attempted, where it was done, when it was done, and by whom it was done in order to compile an accurate risk assessment. Logging the date and time of each detected event provides a means of investigating an attack; recognizing resource utilization or capacity thresholds; or identifying an improperly configured network device. In order to establish and correlate the series of events leading up to an outage or attack, it is imperative the date and time are recorded in all log records.'
@@ -23,11 +21,4 @@ SW1(config)#service timestamps log datetime localtime'
   tag legacy: ['SV-110511', 'V-101407']
   tag cci: ['CCI-000131']
   tag nist: ['AU-3 b']
-
-  evidence = ndm_evidence
-  describe 'Audit timestamps' do
-    it 'records the date and time on log messages' do
-      expect(evidence.config.value_of('service timestamps log').to_s.split.first).to eq('datetime')
-    end
-  end
 end

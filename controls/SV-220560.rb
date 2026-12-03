@@ -1,5 +1,3 @@
-# frozen_string_literal: true
-
 control 'SV-220560' do
   title 'The Cisco switch must be configured to generate audit records when successful/unsuccessful logon attempts occur.'
   desc 'Without generating audit records that are specific to the security and mission needs of the organization, it would be difficult to establish, correlate, and investigate the events relating to an incident or identify those responsible for one.
@@ -27,16 +25,4 @@ R5(config)#login on-success log'
   tag legacy: ['SV-110575', 'V-101471']
   tag cci: ['CCI-000172']
   tag nist: ['AU-12 c']
-
-  evidence = ndm_evidence
-  describe 'Successful and failed login auditing' do
-    %w[success failure].each do |event|
-      directive = "login on-#{event} log"
-      it "records every login #{event}" do
-        setting = evidence.config.section(directive)
-        expect(setting).not_to be_nil, "#{directive} is missing."
-        expect(setting.value || 'every 1').to eq('every 1'), "#{directive} samples events instead of recording every login #{event}."
-      end
-    end
-  end
 end

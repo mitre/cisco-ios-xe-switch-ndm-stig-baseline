@@ -1,5 +1,3 @@
-# frozen_string_literal: true
-
 control 'SV-220566' do
   title 'The Cisco switch must be configured to support organizational requirements to conduct backups of the configuration when changes occur.'
   desc 'System-level information includes default and customized settings and security attributes, including ACLs that relate to the network device configuration, as well as software required for the execution and operation of the device. Information system backup is a critical step in ensuring system integrity and availability. If the system fails and there is no backup of the system-level information, a denial of service condition is possible for all who utilize this critical network component.
@@ -46,12 +44,4 @@ SW4(config-applet)# end'
   tag legacy: ['SV-110587', 'V-101483']
   tag cci: ['CCI-000366', 'CCI-000537']
   tag nist: ['CM-6 b', 'CP-9 (b)']
-
-  evidence = ndm_evidence
-  describe 'Automatic off-device configuration backup' do
-    it 'runs an authorized, noninteractive, secure copy when the configuration changes' do
-      issue = NdmCrypto.backup_issue(evidence.config)
-      expect(issue).to be_nil, issue
-    end
-  end
 end

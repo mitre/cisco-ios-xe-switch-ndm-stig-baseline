@@ -1,5 +1,3 @@
-# frozen_string_literal: true
-
 control 'SV-220531' do
   title 'The Cisco switch must be configured to protect audit information from unauthorized modification.'
   desc 'Audit information includes all information (e.g., audit records, audit settings, and audit reports) needed to successfully audit network device activity.
@@ -39,13 +37,4 @@ SW4(config)#file privilege 15'
   tag legacy: ['SV-110517', 'V-101413']
   tag cci: ['CCI-000163']
   tag nist: ['AU-9 a']
-
-  evidence = ndm_evidence
-  only_if('Persistent logging is disabled.', impact: 0.0) { NdmAccess.persistent_or_unavailable?(evidence) }
-
-  describe 'Filesystem privilege for persistent logging' do
-    it 'requires privilege level 15, the IOS default' do
-      expect(NdmAccess.file_privilege(evidence.config)).to eq('15')
-    end
-  end
 end

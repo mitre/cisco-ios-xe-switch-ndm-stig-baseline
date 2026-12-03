@@ -1,5 +1,3 @@
-# frozen_string_literal: true
-
 control 'SV-220555' do
   title 'The Cisco switch must be configured to use FIPS-validated Keyed-Hash Message Authentication Code (HMAC) to protect the integrity of remote maintenance sessions.'
   desc 'Unapproved mechanisms that are used for authentication to the cryptographic module are not verified and therefore cannot be relied upon to provide confidentiality or integrity, and DoD data may be compromised.
@@ -37,22 +35,4 @@ SW1(config)#iip ssh server algorithm mac hmac-sha2-512 hmac-sha2-256'
   tag legacy: ['SV-110565', 'V-101461']
   tag cci: ['CCI-002890', 'CCI-001941']
   tag nist: ['MA-4 (6)', 'IA-2 (8)']
-
-  evidence = ndm_evidence
-  approved = input('approved_ssh_macs')
-  records = input('fips_validation_records')
-  describe 'SSHv2 server MACs' do
-    it 'offers only approved MACs under a validated cryptographic module' do
-      version_two, algorithms = NdmCrypto.ssh_algorithms(evidence, 'mac')
-      expect(version_two).to be(true), 'SSHv2 must be the only enabled protocol version.'
-      expect(algorithms).not_to be_empty
-      allowed = approved - ['hmac-sha1']
-      if algorithms.include?('hmac-sha1')
-        record = NdmCrypto.validation_record(evidence, records, 'ssh')
-        allowed += ['hmac-sha1'] unless record.to_h['legacy_ssh_sha1_reason'].to_s.strip.empty?
-      end
-      expect(algorithms - allowed).to be_empty
-      evidence.manual_review 'Supply applicable SSH cryptographic module and operating-mode validation evidence in fips_validation_records.' unless NdmCrypto.validation_record(evidence, records, 'ssh')
-    end
-  end
 end

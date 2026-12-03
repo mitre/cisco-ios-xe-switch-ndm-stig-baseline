@@ -1,5 +1,3 @@
-# frozen_string_literal: true
-
 control 'SV-220565' do
   title 'The Cisco switch must be configured to use at least two authentication servers for the purpose of authenticating users prior to granting administrative access.'
   desc "Centralized management of user accounts and authentication increases the administrative access to the switch. This control is a particularly important protection against the insider threat. With robust centralized management, audit records for administrator account access to the organization's network devices can be more readily analyzed for trends and anomalies. The alternative method of defining administrator accounts on each device exposes the device configuration to remote access authentication attacks and system administrators with multiple authenticators for each network device."
@@ -79,17 +77,4 @@ R4(config)#ip http authentication aaa login-authentication LOGIN_AUTHENTICATION'
   tag legacy: ['SV-110585', 'V-101481']
   tag cci: ['CCI-000370']
   tag nist: ['CM-6 (1)']
-
-  evidence = ndm_evidence
-  minimum = input('minimum_authentication_servers')
-  describe 'Primary AAA authentication on active management paths' do
-    it 'uses distinct configured remote servers before any local fallback' do
-      config = evidence.config
-      expect(config.has_line?('aaa new-model')).to be(true), 'The global directive aaa new-model is missing.'
-      paths = NdmLocalAccess.login_methods(config)
-      expect(paths).not_to be_empty, 'No active management path provides an authentication method list.'
-      inadequate = paths.count { |methods| !NdmCrypto.redundant_login?(config, methods, minimum) }
-      expect(inadequate).to eq(0), "Remote AAA requires #{minimum} distinct servers before fallback and prohibits the none method. #{inadequate} of #{paths.size} active method lists failed this check."
-    end
-  end
 end

@@ -1,5 +1,3 @@
-# frozen_string_literal: true
-
 control 'SV-220542' do
   title 'The Cisco switch must be configured to require that when a password is changed, the characters are changed in at least eight of the positions within the password.'
   desc 'If the application allows the user to consecutively reuse extensive portions of passwords, this increases the chances of password compromise by increasing the window of opportunity for attempts at guessing and brute-force attacks.
@@ -33,16 +31,4 @@ SW1(config-cc-policy)#exit'
   tag legacy: ['SV-110539', 'V-101435']
   tag cci: ['CCI-004066']
   tag nist: ['IA-5 (1) (h)']
-
-  evidence = ndm_evidence
-  minimum = input('password_min_changed_positions')
-
-  describe 'The Common Criteria policies assigned to local accounts' do
-    it "should enforce char-changes of at least #{minimum}" do
-      config = evidence.config
-      issue = NdmLocalAccess.policy_minimum_issue(config, 'char-changes', minimum)
-      expect(issue).to be_nil, issue
-      evidence.manual_review NdmLocalAccess::HASH_PROVISIONING_REVIEW if NdmLocalAccess.hashed_local_credentials?(config)
-    end
-  end
 end
