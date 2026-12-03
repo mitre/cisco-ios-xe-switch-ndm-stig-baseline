@@ -11,7 +11,10 @@ version: 3.6.0
 supports:
   - platform: cisco_ios
   - platform: cisco_ios_xe
-depends: []
+depends:
+  - name: inspec-cisco-ios-resources
+    gem: inspec-cisco-ios-resources
+    version: '0.1.0'
 inspec_version: ">= 7.0"
 
 
@@ -31,4 +34,153 @@ inspec_version: ">= 7.0"
 # overrides instead.
 ###
 
-inputs: []
+inputs:
+  - name: maximum_management_sessions
+    type: Numeric
+    value: 0
+    description: SV-220518 organization-approved positive maximum concurrent management sessions. Zero means the site has not supplied its limit.
+
+  - name: session_limit_platforms
+    type: Hash
+    value: {}
+    description: SV-220518 supported session-limit command by exact switch model and IOS release (nested keys and Boolean values). Used for the active-VTY-count alternative.
+
+  - name: management_networks
+    type: Array
+    value: []
+    description: SV-220523 site-approved source addresses or CIDR networks for IPv4 and IPv6 administrative access.
+
+  - name: login_block_seconds
+    type: Numeric
+    value: 900
+    description: SV-220524 minimum lockout duration in seconds.
+
+  - name: login_attempt_limit
+    type: Numeric
+    value: 3
+    description: SV-220524 maximum number of consecutive failed login attempts before lockout.
+
+  - name: login_attempt_window_seconds
+    type: Numeric
+    value: 120
+    description: SV-220524 minimum interval in seconds over which failed login attempts count toward the threshold.
+
+  - name: site_service_policy
+    type: Hash
+    value: {}
+    description: "SV-220534. Include reference (the site's service-policy review) and prohibited_commands (additional global IOS command prefixes, or an explicitly empty array)."
+
+  - name: legacy_call_home_exception
+    type: Hash
+    value: {}
+    description: "SV-220534. For required legacy Smart Licensing call-home, supply model, release, legacy_requirement_reference and licensing_use_reference."
+
+  - name: troubleshooting_privilege_level
+    type: Numeric
+    value: 0
+    description: "SV-220535. Site-verified minimum local privilege sufficient to troubleshoot connectivity to the authentication server. Zero requests manual review for accounts below full privilege."
+
+  - name: password_min_length
+    type: Numeric
+    value: 15
+    description: "SV-220537. Minimum length enforced by active Common Criteria password policies."
+
+  - name: password_min_uppercase
+    type: Numeric
+    value: 1
+    description: "SV-220538. Minimum uppercase characters in active Common Criteria password policies."
+
+  - name: password_min_lowercase
+    type: Numeric
+    value: 1
+    description: "SV-220539. Minimum lowercase characters in active Common Criteria password policies."
+
+  - name: password_min_numeric
+    type: Numeric
+    value: 1
+    description: "SV-220540. Minimum numeric characters in active Common Criteria password policies."
+
+  - name: password_min_special
+    type: Numeric
+    value: 1
+    description: "SV-220541. Minimum special characters in active Common Criteria password policies."
+
+  - name: password_min_changed_positions
+    type: Numeric
+    value: 8
+    description: "SV-220542. Minimum changed positions in active Common Criteria password policies."
+
+  - name: management_idle_timeout_seconds
+    type: Numeric
+    value: 300
+    description: "SV-220544. Maximum allowed management idle timeout in seconds."
+
+  - name: required_audit_buffer_bytes
+    type: Numeric
+    value: 0
+    description: "SV-220547. Site-documented minimum configured audit buffer in bytes. Zero requests manual review of the size requirement."
+
+  - name: minimum_ntp_sources
+    type: Numeric
+    value: 2
+    description: Minimum number of distinct authoritative NTP sources.
+
+  - name: ntp_authoritative_sites
+    type: Hash
+    value: {}
+    description: Map of approved NTP server addresses or hostnames to their geographic regions.
+
+  - name: approved_ntp_key_algorithms
+    type: Array
+    value: [hmac-sha2-256, hmac-sha2-384, hmac-sha2-512]
+    description: Approved cryptographic algorithms for NTP authentication-key definitions.
+
+  - name: approved_snmp_authentication
+    type: Array
+    value: [SHA, SHA224, SHA256, SHA384, SHA512]
+    description: Approved HMAC protocols using normalized show snmp user names (uppercase, no spaces or hyphens).
+
+  - name: approved_snmp_privacy
+    type: Array
+    value: [AES128, AES192, AES256]
+    description: Approved privacy protocols using normalized show snmp user names.
+
+  - name: approved_ssh_macs
+    type: Array
+    value: [hmac-sha2-256, hmac-sha2-512, hmac-sha2-256-etm@openssh.com, hmac-sha2-512-etm@openssh.com]
+    description: Approved effective SSHv2 server message-authentication algorithms.
+
+  - name: approved_ssh_ciphers
+    type: Array
+    value: [aes128-ctr, aes192-ctr, aes256-ctr, aes128-gcm, aes256-gcm, aes128-gcm@openssh.com, aes256-gcm@openssh.com]
+    description: Approved effective SSHv2 server encryption algorithms.
+
+  - name: fips_validation_records
+    type: Array
+    value: []
+    description: "Assessor-verified active module and mode records with model, version, certificate, and services (ssh and/or snmp). A documented legacy SSH HMAC-SHA1 exception may be identified in legacy_ssh_sha1_reason."
+
+  - name: minimum_authentication_servers
+    type: Numeric
+    value: 2
+    description: Minimum distinct authentication servers reachable through the primary method on each management path.
+
+  - name: approved_pki_providers
+    type: Array
+    value: []
+    description: "Approved provider records with issuer (IOS DN lines joined with comma and space), enrollment_url, and the applicable certificate policy reference."
+
+  - name: minimum_central_syslog_servers
+    type: Numeric
+    value: 2
+    description: Minimum number of distinct central log servers receiving messages.
+
+  - name: central_syslog_servers
+    type: Array
+    value: []
+    description: Device-configured addresses or hostnames of the organization's designated central collectors.
+
+  - name: ios_release_support
+    type: Array
+    value: []
+    description: "Dated Cisco lifecycle records with exact model, version, Cisco HTTPS source URL, verified_on, valid_until (ISO dates), and supported (Boolean)."

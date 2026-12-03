@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 control 'SV-220525' do
   title 'The Cisco switch must be configured to display the Standard Mandatory DoD Notice and Consent Banner before granting access to the device.'
   desc 'Display of the DoD-approved use notification before granting access to the network device ensures privacy and security notification verbiage used is consistent with applicable federal laws, executive orders, directives, policies, regulations, standards, and guidance.
@@ -52,4 +54,13 @@ SW1(config)#end"
   tag legacy: ['SV-110505', 'V-101401']
   tag cci: ['CCI-000048']
   tag nist: ['AC-8 a']
+
+  evidence = ndm_evidence
+  banner = descriptions.fetch(:check).split("banner login ^C\n", 2).last.split("\n^C", 2).first
+  describe 'Pre-login notice and consent' do
+    it 'displays the complete prescribed notice' do
+      body = evidence.config.section('banner login')&.body
+      expect(body.to_s.split == banner.split).to be(true), 'The login banner is missing or does not match the complete prescribed text.'
+    end
+  end
 end

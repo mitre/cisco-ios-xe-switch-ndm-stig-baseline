@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 control 'SV-220540' do
   title 'The Cisco switch must be configured to enforce password complexity by requiring that at least one numeric character be used.'
   desc 'Use of a complex password helps to increase the time and resources required to compromise the password. Password complexity, or strength, is a measure of the effectiveness of a password in resisting attempts at guessing and brute-force attacks.
@@ -31,4 +33,16 @@ SW1(config-cc-policy)#exit'
   tag legacy: ['SV-110535', 'V-101431']
   tag cci: ['CCI-004066']
   tag nist: ['IA-5 (1) (h)']
+
+  evidence = ndm_evidence
+  minimum = input('password_min_numeric')
+
+  describe 'The Common Criteria policies assigned to local accounts' do
+    it "should enforce numeric-count of at least #{minimum}" do
+      config = evidence.config
+      issue = NdmLocalAccess.policy_minimum_issue(config, 'numeric-count', minimum)
+      expect(issue).to be_nil, issue
+      evidence.manual_review NdmLocalAccess::HASH_PROVISIONING_REVIEW if NdmLocalAccess.hashed_local_credentials?(config)
+    end
+  end
 end

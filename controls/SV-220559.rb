@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 control 'SV-220559' do
   title 'The Cisco switch must be configured to generate log records when administrator privileges are deleted.'
   desc 'Without generating audit records that are specific to the security and mission needs of the organization, it would be difficult to establish, correlate, and investigate the events relating to an incident or identify those responsible for one.
@@ -31,4 +33,11 @@ SW4(config-archive-log-cfg)#end'
   tag legacy: ['SV-110573', 'V-101469']
   tag cci: ['CCI-000172']
   tag nist: ['AU-12 c']
+
+  evidence = ndm_evidence
+  describe 'Audit logging for administrator privilege removal' do
+    it 'enables logging in archive log config' do
+      expect(NdmAccess.archive_logging?(evidence.config)).to be(true), NdmAccess::ARCHIVE_LOGGING_REQUIRED
+    end
+  end
 end

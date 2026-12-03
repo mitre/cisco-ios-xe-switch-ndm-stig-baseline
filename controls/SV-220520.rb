@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 control 'SV-220520' do
   title 'The Cisco switch must be configured to automatically audit account modification.'
   desc 'Since the accounts in the network device are privileged or system-level accounts, account management is vital to the security of the network device. Account management by a designated authority ensures access to the network device is being controlled in a secure manner by granting access to only authorized personnel with the appropriate and necessary privileges. Auditing account modification along with an automatic notification to appropriate individuals will provide the necessary reconciliation that account management procedures are being followed. If modifications to management accounts are not audited, reconciliation of account management procedures cannot be tracked.'
@@ -31,4 +33,11 @@ SW4(config-archive-log-cfg)#end'
   tag legacy: ['SV-110477', 'V-101373']
   tag cci: ['CCI-001403']
   tag nist: ['AC-2 (4)']
+
+  evidence = ndm_evidence
+  describe 'Audit logging for account modification' do
+    it 'enables logging under archive log config' do
+      expect(NdmAccess.archive_logging?(evidence.config)).to be(true), NdmAccess::ARCHIVE_LOGGING_REQUIRED
+    end
+  end
 end

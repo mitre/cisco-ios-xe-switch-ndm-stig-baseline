@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 control 'SV-220541' do
   title 'The Cisco switch must be configured to enforce password complexity by requiring that at least one special character be used.'
   desc 'Use of a complex password helps to increase the time and resources required to compromise the password. Password complexity, or strength, is a measure of the effectiveness of a password in resisting attempts at guessing and brute-force attacks.
@@ -31,4 +33,16 @@ SW1(config-cc-policy)#exit'
   tag legacy: ['SV-110537', 'V-101433']
   tag cci: ['CCI-004066']
   tag nist: ['IA-5 (1) (h)']
+
+  evidence = ndm_evidence
+  minimum = input('password_min_special')
+
+  describe 'The Common Criteria policies assigned to local accounts' do
+    it "should enforce special-case of at least #{minimum}" do
+      config = evidence.config
+      issue = NdmLocalAccess.policy_minimum_issue(config, 'special-case', minimum)
+      expect(issue).to be_nil, issue
+      evidence.manual_review NdmLocalAccess::HASH_PROVISIONING_REVIEW if NdmLocalAccess.hashed_local_credentials?(config)
+    end
+  end
 end
