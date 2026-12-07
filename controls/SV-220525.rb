@@ -55,12 +55,12 @@ SW1(config)#end"
   tag cci: ['CCI-000048']
   tag nist: ['AC-8 a']
 
-  evidence = ndm_evidence
-  banner = descriptions.fetch(:check).split("banner login ^C\n", 2).last.split("\n^C", 2).first
-  describe 'Pre-login notice and consent' do
+  # The check text contains the exact required notice between the two ^C delimiters.
+  required_notice = descriptions.fetch(:check).split('^C', 3).fetch(1)
+  describe cisco_ios_running_config do
     it 'displays the complete prescribed notice' do
-      body = evidence.config.section('banner login')&.body
-      expect(body.to_s.split == banner.split).to be(true), 'The login banner is missing or does not match the complete prescribed text.'
+      login_banner = subject.section('banner login')
+      expect(login_banner&.body.to_s.split == required_notice.split).to be(true), 'The login banner is missing or does not match the complete prescribed text.'
     end
   end
 end

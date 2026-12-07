@@ -34,10 +34,7 @@ SW4(config-archive-log-cfg)#end'
   tag cci: ['CCI-000172']
   tag nist: ['AU-12 c']
 
-  evidence = ndm_evidence
-  describe 'Audit logging for privileged activity' do
-    it 'enables logging in archive log config' do
-      expect(NdmAccess.archive_logging?(evidence.config)).to be(true), NdmAccess::ARCHIVE_LOGGING_REQUIRED
-    end
+  describe cisco_ios_running_config('archive', 'log config') do
+    it { should have_line('logging enable'), 'The archive log config section lacks logging enable.' }
   end
 end

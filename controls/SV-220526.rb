@@ -45,14 +45,11 @@ SW1(config-archive-log-cfg)#end'
   tag cci: ['CCI-000166', 'CCI-002234', 'CCI-000172']
   tag nist: ['AU-10', 'AC-6 (9)', 'AU-12 c']
 
-  evidence = ndm_evidence
-  describe 'Administrator activity auditing' do
-    it 'records privilege elevation' do
-      expect(evidence.config.has_line?('logging userinfo')).to be(true), 'The logging userinfo directive is missing.'
-    end
+  describe cisco_ios_running_config do
+    it { should have_line('logging userinfo'), 'The logging userinfo directive is missing.' }
 
-    it 'records configuration changes' do
-      expect(NdmAccess.archive_logging?(evidence.config)).to be(true), NdmAccess::ARCHIVE_LOGGING_REQUIRED
+    it 'logs configuration changes under archive log config' do
+      expect(cisco_ios_running_config('archive', 'log config')).to have_line('logging enable'), 'The archive log config section lacks logging enable.'
     end
   end
 end
