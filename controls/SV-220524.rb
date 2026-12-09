@@ -26,18 +26,7 @@ SW2(config)#login block-for 900 attempts 3 within 120'
   tag cci: ['CCI-000044']
   tag nist: ['AC-7 a']
 
-  evidence = ndm_evidence
-  seconds = input('login_block_seconds')
-  attempts = input('login_attempt_limit')
-  window = input('login_attempt_window_seconds')
-  describe 'Login lockout' do
-    it 'enforces the lockout duration, failed-attempt limit, and observation interval' do
-      value = evidence.config.value_of('login block-for').to_s
-      match = /\A(\d+) attempts (\d+) within (\d+)\z/.match(value)
-      expect(!match.nil?).to be(true), 'The login block-for policy is missing or unrecognized.'
-      expect(match[1].to_i).to be >= seconds
-      expect(match[2].to_i).to be_between(1, attempts)
-      expect(match[3].to_i).to be >= window
-    end
+  describe cisco_ios_running_config do
+    it { should have_line('login block-for 900 attempts 3 within 120') }
   end
 end

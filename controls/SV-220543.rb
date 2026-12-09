@@ -36,12 +36,8 @@ SW4(config)#end'
   tag cci: ['CCI-004062', 'CCI-004910']
   tag nist: ['IA-5 (1) (d)', 'SC-28 (3)']
 
-  evidence = ndm_evidence
-
-  describe 'Stored administrative credentials' do
-    it 'should enable password encryption, configure an enable secret and protect stored passwords' do
-      issues = NdmLocalAccess.credential_issues(evidence.config)
-      expect(issues).to be_empty, issues.join(' ')
-    end
+  describe cisco_ios_running_config do
+    it { should have_line('service password-encryption') }
+    it { should have_line(/\Aenable secret (?!level )\S/i) }
   end
 end

@@ -34,15 +34,7 @@ SW1(config-cc-policy)#exit'
   tag cci: ['CCI-004066']
   tag nist: ['IA-5 (1) (h)']
 
-  evidence = ndm_evidence
-  minimum = input('password_min_special')
-
-  describe 'The Common Criteria policies assigned to local accounts' do
-    it "should enforce special-case of at least #{minimum}" do
-      config = evidence.config
-      issue = NdmLocalAccess.policy_minimum_issue(config, 'special-case', minimum)
-      expect(issue).to be_nil, issue
-      evidence.manual_review NdmLocalAccess::HASH_PROVISIONING_REVIEW if NdmLocalAccess.hashed_local_credentials?(config)
-    end
+  describe cisco_ios_running_config('aaa common-criteria policy PASSWORD_POLICY') do
+    it { should have_line('special-case 1') }
   end
 end

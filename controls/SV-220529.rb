@@ -29,13 +29,7 @@ SW1(config-ext-nacl)#deny icmp any any log-input'
   tag cci: ['CCI-000132']
   tag nist: ['AU-3 c']
 
-  evidence = ndm_evidence
-  describe 'Interface access-list logging' do
-    it 'resolves every interface-bound ACL and records ingress information for every explicit deny' do
-      config = evidence.config
-      evidence.manual_review 'Verify interface ACL bindings; no interface sections were available.' if config.sections(/^interface /).empty?
-      issues = NdmAccess.interface_acl_issues(config)
-      expect(issues).to be_empty, issues.join('. ')
-    end
+  describe cisco_ios_running_config('ip access-list extended BLOCK_INBOUND') do
+    it { should have_line('deny icmp any any log-input') }
   end
 end

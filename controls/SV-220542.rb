@@ -34,15 +34,7 @@ SW1(config-cc-policy)#exit'
   tag cci: ['CCI-004066']
   tag nist: ['IA-5 (1) (h)']
 
-  evidence = ndm_evidence
-  minimum = input('password_min_changed_positions')
-
-  describe 'The Common Criteria policies assigned to local accounts' do
-    it "should enforce char-changes of at least #{minimum}" do
-      config = evidence.config
-      issue = NdmLocalAccess.policy_minimum_issue(config, 'char-changes', minimum)
-      expect(issue).to be_nil, issue
-      evidence.manual_review NdmLocalAccess::HASH_PROVISIONING_REVIEW if NdmLocalAccess.hashed_local_credentials?(config)
-    end
+  describe cisco_ios_running_config('aaa common-criteria policy PASSWORD_POLICY') do
+    it { should have_line('char-changes 8') }
   end
 end

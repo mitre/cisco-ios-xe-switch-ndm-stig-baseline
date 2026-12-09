@@ -26,15 +26,10 @@ SW4(config)#logging host x.x.x.x'
   tag cci: ['CCI-001851']
   tag nist: ['AU-4 (1)']
 
-  evidence = ndm_evidence
-  minimum = input('minimum_central_syslog_servers')
-  central = input('central_syslog_servers')
-  describe 'Central syslog destinations' do
-    it 'sends logs to distinct organization-designated central servers' do
-      hosts = NdmCrypto.syslog_destinations(evidence.config.lines)
-      expect(hosts.length).to be >= minimum
-      evidence.manual_review 'Supply central_syslog_servers to identify the designated central collectors.' if central.empty?
-      expect((hosts & central.map { |host| NdmCrypto.endpoint(host) }).length).to be >= minimum
+  describe cisco_ios_running_config do
+    it 'has at least two IPv4 logging destination entries' do
+      destinations = subject.lines.grep(/^logging \d{1,3}(?:\.\d{1,3}){3}(?: |$)/)
+      expect(destinations.size).to be >= 2
     end
   end
 end

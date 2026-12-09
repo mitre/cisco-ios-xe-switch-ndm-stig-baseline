@@ -24,10 +24,7 @@ SW1(config)#service timestamps log datetime localtime'
   tag cci: ['CCI-000131']
   tag nist: ['AU-3 b']
 
-  evidence = ndm_evidence
-  describe 'Audit timestamps' do
-    it 'records the date and time on log messages' do
-      expect(evidence.config.value_of('service timestamps log').to_s.split.first).to eq('datetime')
-    end
+  describe cisco_ios_running_config(defaults: true) do
+    it { should have_line(/\Aservice timestamps log datetime(?: |\z)/), 'Log messages must include the date and time.' }
   end
 end

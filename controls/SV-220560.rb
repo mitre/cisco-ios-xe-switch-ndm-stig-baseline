@@ -28,15 +28,8 @@ R5(config)#login on-success log'
   tag cci: ['CCI-000172']
   tag nist: ['AU-12 c']
 
-  evidence = ndm_evidence
-  describe 'Successful and failed login auditing' do
-    %w[success failure].each do |event|
-      directive = "login on-#{event} log"
-      it "records every login #{event}" do
-        setting = evidence.config.section(directive)
-        expect(setting).not_to be_nil, "#{directive} is missing."
-        expect(setting.value || 'every 1').to eq('every 1'), "#{directive} samples events instead of recording every login #{event}."
-      end
-    end
+  describe cisco_ios_running_config do
+    it { should have_line('login on-failure log') }
+    it { should have_line('login on-success log') }
   end
 end
