@@ -34,7 +34,17 @@ SW1(config-cc-policy)#exit'
   tag cci: ['CCI-004066']
   tag nist: ['IA-5 (1) (h)']
 
-  describe cisco_ios_running_config('aaa common-criteria policy PASSWORD_POLICY') do
-    it { should have_line('special-case 1') }
+  policies = cisco_ios_running_config.sections('aaa common-criteria policy')
+
+  describe 'Common Criteria password policies' do
+    it 'requires at least 1 special character in every policy' do
+      offenders = policies.filter_map do |policy|
+        count = policy.value_of('special-case')
+        next if count.to_i >= 1
+
+        "#{policy.value} (special-case #{count || 'not configured'})"
+      end
+      expect(offenders).to be_empty, "Policies must require at least 1 special character: #{offenders.join(', ')}"
+    end
   end
 end

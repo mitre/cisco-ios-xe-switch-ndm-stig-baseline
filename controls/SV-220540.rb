@@ -34,7 +34,17 @@ SW1(config-cc-policy)#exit'
   tag cci: ['CCI-004066']
   tag nist: ['IA-5 (1) (h)']
 
-  describe cisco_ios_running_config('aaa common-criteria policy PASSWORD_POLICY') do
-    it { should have_line('numeric-count 1') }
+  policies = cisco_ios_running_config.sections('aaa common-criteria policy')
+
+  describe 'Common Criteria password policies' do
+    it 'requires at least 1 numeric character in every policy' do
+      offenders = policies.filter_map do |policy|
+        count = policy.value_of('numeric-count')
+        next if count.to_i >= 1
+
+        "#{policy.value} (numeric-count #{count || 'not configured'})"
+      end
+      expect(offenders).to be_empty, "Policies must require at least 1 numeric character: #{offenders.join(', ')}"
+    end
   end
 end

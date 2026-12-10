@@ -32,7 +32,18 @@ SW1(config-cc-policy)#exit'
   tag cci: ['CCI-004066']
   tag nist: ['IA-5 (1) (h)']
 
-  describe cisco_ios_running_config('aaa common-criteria policy PASSWORD_POLICY') do
-    it { should have_line('min-length 15') }
+  policies = cisco_ios_running_config.sections('aaa common-criteria policy')
+
+  describe 'Common Criteria password policies' do
+    it 'requires at least 15 characters in every policy' do
+      offenders = policies.filter_map do |policy|
+        puts offenders
+        length = policy.value_of('min-length')
+        next if length.to_i >= 15
+
+        "#{policy.value} (min-length #{length || 'not configured'})"
+      end
+      expect(offenders).to be_empty, "Policies must require at least 15 characters: #{offenders.join(', ')}"
+    end
   end
 end
