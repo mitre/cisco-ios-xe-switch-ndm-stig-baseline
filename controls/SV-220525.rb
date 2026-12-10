@@ -55,12 +55,12 @@ SW1(config)#end"
   tag cci: ['CCI-000048']
   tag nist: ['AC-8 a']
 
-  # The check text contains the exact required notice between the two ^C delimiters.
-  required_notice = descriptions.fetch(:check).split('^C', 3).fetch(1)
+  expected_banner = input('banner_message_text').gsub(/\s+/, '')
+
   describe cisco_ios_running_config do
     it 'displays the complete prescribed notice' do
-      login_banner = subject.section('banner login')
-      expect(login_banner&.body.to_s.split == required_notice.split).to be(true), 'The login banner is missing or does not match the complete prescribed text.'
+      banner = subject.section('banner login')&.body.to_s.gsub(/\s+/, '')
+      expect(banner).to eq(expected_banner), 'The login banner does not match the complete prescribed text in banner_message_text.'
     end
   end
 end
