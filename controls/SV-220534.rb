@@ -57,15 +57,17 @@ SW2(config)#end'
   tag cci: ['CCI-000382']
   tag nist: ['CM-7 b']
 
-  prohibited = [
-    'boot network', 'ip boot server', 'ip bootp server', 'ip dns server', 'ip identd', 'ip finger',
-    'ip http server', 'ip rcmd rcp-enable', 'ip rcmd rsh-enable', 'service config', 'service finger',
-    'service tcp-small-servers', 'service udp-small-servers', 'service pad'
-  ]
+  prohibited = input('prohibited_services')
+  legacy = input('legacy_call_home_exception')
 
-  describe cisco_ios_running_config(defaults: true) do
-    it 'has no prohibited services enabled' do
-      enabled = prohibited.select { |command| subject.section(command) }
+  describe cisco_ios_running_config do
+    it 'disables unnecessary and nonsecure services' do
+      enabled = prohibited.select { |service| subject.has_section?(service) }
+      if subject.has_line?('service call-home')
+        exempt = !legacy.empty? && !subject.has_line?('license smart transport smart') &&
+                 legacy['model'] == cisco_ios.model && legacy['release'] == cisco_ios.version
+        enabled << 'service call-home' unless exempt
+      end
       expect(enabled).to be_empty, "Enabled unnecessary or nonsecure services: #{enabled.join(', ')}."
     end
   end

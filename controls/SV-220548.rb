@@ -30,18 +30,14 @@ Note: The parameter "critical" can replaced with a lesser severity level (i.e., 
   tag cci: ['CCI-001858', 'CCI-003831']
   tag nist: ['AU-5 (2)', 'AU-9 b']
 
-  evidence = ndm_evidence
+  describe cisco_ios_running_config do
+    it { should_not have_line('no logging on'), 'Logging is disabled.' }
+    it { should_not have_line('no logging trap'), 'Syslog forwarding is disabled.' }
 
-  describe 'Audit failure alerts' do
-    it 'should forward critical and more severe events to a configured syslog destination' do
-      config = evidence.config
-      enabled = !config.has_line?(/\Ano logging (?:on|trap)\z/)
-      expect(enabled).to be(true), 'Syslog or trap delivery is explicitly disabled.'
-      destinations = NdmCrypto.syslog_destinations(config.lines)
-      expect(destinations).not_to be_empty, 'No remote syslog destination is configured.'
-      level = config.value_of('logging trap') || 'informational'
-      includes_critical = level.match?(/\A(?:[2-7]|critical|errors?|warnings?|notifications?|notices?|informational|debugging)\z/)
-      expect(includes_critical).to be(true), 'The effective trap threshold excludes critical audit failures.'
+    it 'forwards critical, alert and emergency events' do
+      severity = subject.value_of('logging trap') || 'informational'
+      expect(severity).to match(/\A(?:[2-7]|critical|errors?|warnings?|notices?|notifications?|informational|debugging)\z/),
+                          "The logging trap threshold #{severity} excludes required audit events."
     end
   end
 end

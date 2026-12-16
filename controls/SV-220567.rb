@@ -29,34 +29,20 @@ SW2(ca-trustpoint)#enrollment url http://trustpoint1.example.com'
   tag cci: ['CCI-001159', 'CCI-004909']
   tag nist: ['SC-17 a', 'SC-17 b']
 
-  evidence = ndm_evidence
-  providers = input('approved_pki_providers')
-  certificates = nil
-  collection_error = nil
-  only_if('The switch has no public key certificates.', impact: 0.0) do
-    certificates ||= NdmCrypto.certificate_inventory(evidence.show('show crypto pki certificates'))
-    raise 'Certificate inventory disagrees with the configured certificate chains.' if certificates.empty? && evidence.config.sections('crypto pki certificate chain').any? { |chain| chain.lines.any? { |line| line.start_with?('certificate ') } }
+  only_if('No PKI trustpoints or certificate chains are configured.', impact: 0.0) {
+    cisco_ios_running_config.has_section?(/\Acrypto pki (?:trustpoint|certificate chain) /)
+  }
 
-    !certificates.empty?
-  rescue StandardError => e
-    collection_error = e
-    true
+  approved = input('approved_pki_providers').filter_map do |provider|
+    provider.is_a?(Hash) ? provider['enrollment_url'] : provider
   end
-  describe 'Certificate enrollment and issuer approval' do
-    it 'enrolls each certificate with a provider approved for the applicable policy' do
-      raise collection_error if collection_error
 
-      enrollments = evidence.config.sections('crypto pki trustpoint').to_h do |trustpoint|
-        [trustpoint.value, trustpoint.value_of('enrollment url')]
-      end
-      issued = certificates.flat_map { |issuer, names| names.map { |name| [issuer, enrollments[name]] } }
-      expect(issued.none? { |_issuer, url| url.to_s.empty? }).to be(true), 'A certificate trustpoint has no CA enrollment URL.'
-      evidence.manual_review 'Supply approved_pki_providers with the approved issuing CA, enrollment URL and policy reference.' if providers.empty?
-      approved = providers.select { |p| !p['issuer'].to_s.strip.empty? && !p['policy'].to_s.strip.empty? }
-      expect(enrollments.values.compact - approved.map { |p| p['enrollment_url'] }).to be_empty, 'A configured trustpoint has an unapproved CA enrollment URL.'
-      issued.each do |issuer, url|
-        expect(approved.any? { |p| p['issuer'] == issuer && p['enrollment_url'] == url }).to be(true), 'A certificate has an unapproved issuing CA or enrollment URL.'
-      end
+  describe cisco_ios_running_config do
+    it { should have_section('crypto pki trustpoint'), 'No CA trustpoint is configured for the certificate chains.' }
+
+    it 'uses an approved enrollment URL for every trustpoint' do
+      offenders = subject.sections('crypto pki trustpoint').reject { |point| approved.include?(point.value_of('enrollment url')) }
+      expect(offenders).to be_empty, "Trustpoints with missing or unapproved enrollment URLs: #{offenders.map(&:value).join(', ')}."
     end
   end
 end

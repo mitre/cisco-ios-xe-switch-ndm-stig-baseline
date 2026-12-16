@@ -28,17 +28,15 @@ SW2(config)#logging buffered xxxxxxxx informational'
   tag cci: ['CCI-001849']
   tag nist: ['AU-4']
 
-  evidence = ndm_evidence
   minimum = input('required_audit_buffer_bytes')
 
-  describe 'Audit log buffer capacity' do
-    it 'should explicitly allocate at least the site-required number of bytes' do
-      value = evidence.config.value_of('logging buffered')
-      size = value.to_s[/\A(?:(?:discriminator \S+|xml) )?(\d+)(?:\s|\z)/, 1].to_i
-      # IOS interprets a number in the range 0–7 as a severity when there is no explicit byte count.
-      expect(size).to be > 7, 'No audit log buffer size is explicitly configured.'
-      evidence.manual_review 'Supply the documented site minimum in required_audit_buffer_bytes.' unless minimum.positive?
-      expect(size).to be >= minimum
+  describe cisco_ios_running_config do
+    it 'allocates the required audit buffer in bytes' do
+      setting = subject.value_of('logging buffered').to_s
+      bytes = setting[/\A(?:(?:discriminator \S+|xml) )?(\d+)(?: |\z)/, 1].to_i
+      expect(bytes).to be > 7, 'Specify a buffer size. Values 0 through 7 are severity levels.'
+      expect(minimum).to be > 0, 'Set required_audit_buffer_bytes to the organization-required minimum.'
+      expect(bytes).to be >= minimum
     end
   end
 end

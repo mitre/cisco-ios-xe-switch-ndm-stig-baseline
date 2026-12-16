@@ -24,7 +24,7 @@ SW1(config)#service timestamps log datetime localtime'
   tag cci: ['CCI-000131']
   tag nist: ['AU-3 b']
 
-  describe cisco_ios_running_config(defaults: true) do
-    it { should have_line(/\Aservice timestamps log datetime(?: |\z)/), 'Log messages must include the date and time.' }
+  describe cisco_ios_running_config do
+    it { should have_section('service timestamps log datetime'), 'Log messages must include the date and time.' }
   end
 end

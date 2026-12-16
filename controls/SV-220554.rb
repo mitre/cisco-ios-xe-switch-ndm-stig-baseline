@@ -32,12 +32,26 @@ SW2(config)#ntp server y.y.y.y key 1'
   tag cci: ['CCI-001967']
   tag nist: ['IA-3 (1)']
 
-  evidence = ndm_evidence
   approved = input('approved_ntp_key_algorithms')
-  describe 'NTP source authentication' do
-    it 'authenticates every source with a defined, trusted cryptographic key' do
-      issue = NdmCrypto.ntp_authentication_issue(evidence.config.lines, approved)
-      expect(issue).to be_nil, issue
+
+  describe cisco_ios_running_config do
+    it { should have_line('ntp authenticate'), 'NTP authentication is disabled.' }
+    it { should have_section('ntp server'), 'No NTP servers are configured.' }
+
+    it 'authenticates every NTP server with a defined, trusted key' do
+      keys = subject.sections('ntp authentication-key').filter_map do |key|
+        id, algorithm, value = key.value.to_s.split
+        id if value && approved.include?(algorithm)
+      end
+      trusted = subject.sections('ntp trusted-key').filter_map do |key|
+        range = key.value.to_s.match(/\A(\d+)(?:\s*-\s*(\d+))?\z/)
+        (range[1].to_i..(range[2] || range[1]).to_i) if range
+      end
+      offenders = subject.sections('ntp server').reject do |server|
+        id = server.line[/ key (\d+)(?: |\z)/, 1]
+        keys.include?(id) && trusted.any? { |range| range.cover?(id.to_i) }
+      end
+      expect(offenders).to be_empty, "NTP servers missing a trusted cryptographic key: #{offenders.join(', ')}."
     end
   end
 end

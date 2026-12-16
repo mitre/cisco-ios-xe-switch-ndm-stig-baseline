@@ -40,15 +40,25 @@ SW2(config)#ip http timeout-policy idle 300 life nnnn requests nn'
   tag cci: ['CCI-001133']
   tag nist: ['SC-10']
 
-  evidence = ndm_evidence
   maximum = input('management_idle_timeout_seconds')
 
-  describe 'Management session idle timeouts' do
-    it "should terminate every active management path after at most #{maximum} seconds" do
-      limits = NdmLocalAccess.idle_limits(evidence.config)
-      expect(limits).not_to be_empty, 'No active management path provided an idle timeout.'
-      outside = limits.filter_map { |path, seconds| "#{path} (#{seconds} seconds)" unless seconds.between?(1, maximum) }
-      expect(outside).to be_empty, "Idle timeout is outside the required range of 1 to #{maximum} seconds on #{outside.join(', ')}."
+  describe cisco_ios_running_config do
+    it { should have_line('ip http secure-server'), 'The HTTPS management server is not configured.' }
+
+    it "limits HTTPS inactivity to #{maximum} seconds" do
+      idle = subject.value_of('ip http timeout-policy idle').to_s.split.first.to_i
+      expect(idle).to be_between(1, maximum), "HTTPS idle timeout must be between 1 and #{maximum} seconds, found #{idle}."
+    end
+
+    it "limits console and VTY inactivity to #{maximum} seconds" do
+      offenders = subject.sections(/\Aline (?:con|console|vty) /).filter_map do |line|
+        timeout = line.value_of('exec-timeout')
+        minutes, seconds = timeout.to_s.split.map(&:to_i)
+        next if ((minutes.to_i * 60) + seconds.to_i).between?(1, maximum)
+
+        "#{line.line} (exec-timeout #{timeout || 'not configured'})"
+      end
+      expect(offenders).to be_empty, "Invalid or missing idle timeouts: #{offenders.join(', ')}."
     end
   end
 end

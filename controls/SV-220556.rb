@@ -25,16 +25,16 @@ SW1(config)#iip ssh server algorithm encryption aes256-ctr aes192-ctr aes128-ctr
   tag cci: ['CCI-003123']
   tag nist: ['MA-4 (6)']
 
-  evidence = ndm_evidence
   approved = input('approved_ssh_ciphers')
-  records = input('fips_validation_records')
-  describe 'SSHv2 server ciphers' do
-    it 'offers only approved ciphers under a validated cryptographic module' do
-      version_two, algorithms = NdmCrypto.ssh_algorithms(evidence, 'encryption')
-      expect(version_two).to be(true), 'SSHv2 must be the only enabled protocol version.'
-      expect(algorithms).not_to be_empty
-      expect(algorithms - approved).to be_empty
-      evidence.manual_review 'Supply applicable SSH cryptographic module and operating-mode validation evidence in fips_validation_records.' unless NdmCrypto.validation_record(evidence, records, 'ssh')
+
+  describe cisco_ios_running_config do
+    it { should have_line('ip ssh version 2'), 'SSH version 2 is required.' }
+
+    it 'allows only approved SSH encryption algorithms' do
+      ciphers = subject.value_of('ip ssh server algorithm encryption').to_s.split
+      expect(ciphers).not_to be_empty, 'The SSH encryption algorithm list is missing.'
+      unapproved = ciphers - approved
+      expect(unapproved).to be_empty, "Unapproved SSH encryption algorithms: #{unapproved.join(', ')}."
     end
   end
 end

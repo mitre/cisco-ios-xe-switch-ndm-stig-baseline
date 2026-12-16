@@ -40,12 +40,14 @@ SW4(config)#file privilege 15'
   tag cci: ['CCI-000163']
   tag nist: ['AU-9 a']
 
-  evidence = ndm_evidence
-  only_if('Persistent logging is disabled.', impact: 0.0) { NdmAccess.persistent_or_unavailable?(evidence) }
+  only_if('Persistent logging is disabled.', impact: 0.0) {
+    cisco_ios_running_config.has_section?('logging persistent')
+  }
 
-  describe 'Filesystem privilege for persistent logging' do
-    it 'requires privilege level 15, the IOS default' do
-      expect(NdmAccess.file_privilege(evidence.config)).to eq('15')
+  required = input('file_privilege_level')
+  describe cisco_ios_running_config do
+    it "requires file privilege #{required} when persistent logging is enabled" do
+      expect(subject.value_of('file privilege') || '15').to eq(required.to_s), "File privilege must be #{required}."
     end
   end
 end
