@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 control 'SV-220561' do
   title 'The Cisco switch must be configured to generate log records for privileged activities.'
   desc 'Without generating audit records that are specific to the security and mission needs of the organization, it would be difficult to establish, correlate, and investigate the events relating to an incident or identify those responsible for one.
@@ -31,4 +33,8 @@ SW4(config-archive-log-cfg)#end'
   tag legacy: ['SV-110577', 'V-101473']
   tag cci: ['CCI-000172']
   tag nist: ['AU-12 c']
+
+  describe cisco_ios_running_config('archive', 'log config') do
+    it { should have_line('logging enable'), 'The archive log config section lacks logging enable.' }
+  end
 end

@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 control 'SV-220542' do
   title 'The Cisco switch must be configured to require that when a password is changed, the characters are changed in at least eight of the positions within the password.'
   desc 'If the application allows the user to consecutively reuse extensive portions of passwords, this increases the chances of password compromise by increasing the window of opportunity for attempts at guessing and brute-force attacks.
@@ -31,4 +33,18 @@ SW1(config-cc-policy)#exit'
   tag legacy: ['SV-110539', 'V-101435']
   tag cci: ['CCI-004066']
   tag nist: ['IA-5 (1) (h)']
+
+  policies = cisco_ios_running_config.sections('aaa common-criteria policy')
+
+  describe 'Common Criteria password policies' do
+    it 'requires at least 8 changed character positions in every policy' do
+      offenders = policies.filter_map do |policy|
+        count = policy.value_of('char-changes')
+        next if count.to_i >= 8
+
+        "#{policy.value} (char-changes #{count || 'not configured'})"
+      end
+      expect(offenders).to be_empty, "Policies must require at least 8 changed character positions: #{offenders.join(', ')}"
+    end
+  end
 end

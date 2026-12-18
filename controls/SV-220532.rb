@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 control 'SV-220532' do
   title 'The Cisco switch must be configured to protect audit information from unauthorized deletion.'
   desc 'Audit information includes all information (e.g., audit records, audit settings, and audit reports) needed to successfully audit information system activity.
@@ -35,4 +37,15 @@ SW4(config)#file privilege 15'
   tag legacy: ['SV-110519', 'V-101415']
   tag cci: ['CCI-000164']
   tag nist: ['AU-9 a']
+
+  only_if('Persistent logging is disabled.', impact: 0.0) {
+    cisco_ios_running_config.has_section?('logging persistent')
+  }
+
+  required = input('file_privilege_level')
+  describe cisco_ios_running_config do
+    it "requires file privilege #{required} when persistent logging is enabled" do
+      expect(subject.value_of('file privilege') || '15').to eq(required.to_s), "File privilege must be #{required}."
+    end
+  end
 end

@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 control 'SV-220549' do
   title 'The Cisco switch must be configured to synchronize its clock with the primary and secondary time sources using redundant authoritative time sources.'
   desc 'The loss of connectivity to a particular authoritative time source will result in the loss of time synchronization (free-run mode) and increasingly inaccurate time stamps on audit events and other functions.
@@ -27,4 +29,14 @@ SW2(config)#ntp server y.y.y.y'
   tag legacy: ['SV-110553', 'V-101449']
   tag cci: ['CCI-001889', 'CCI-001890', 'CCI-004928', 'CCI-004922', 'CCI-004923']
   tag nist: ['AU-8 b', 'AU-8 b', 'SC-45 (2) (a)', 'SC-45', 'SC-45 (1) (a)']
+
+  approved = input('approved_ntp_server_ips').map(&:downcase)
+
+  describe cisco_ios_running_config do
+    it 'uses at least two distinct approved NTP server IP addresses' do
+      configured = subject.sections('ntp server').filter_map { |server| server.args[2]&.downcase }
+      matches = configured & approved
+      expect(matches.size).to be >= 2, "Configure at least two distinct NTP server IP addresses. Found #{matches.size}."
+    end
+  end
 end

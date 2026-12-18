@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 control 'SV-220547' do
   title 'The Cisco switch must be configured to allocate audit record storage capacity in accordance with organization-defined audit record storage requirements.'
   desc 'In order to ensure network devices have a sufficient storage capacity in which to write the audit logs, they need to be able to allocate audit record storage capacity. The task of allocating audit record storage capacity is usually performed during initial device setup if it is modifiable.
@@ -25,4 +27,16 @@ SW2(config)#logging buffered xxxxxxxx informational'
   tag legacy: ['SV-110549', 'V-101445']
   tag cci: ['CCI-001849']
   tag nist: ['AU-4']
+
+  minimum = input('required_audit_buffer_bytes')
+
+  describe cisco_ios_running_config do
+    it 'allocates the required audit buffer in bytes' do
+      setting = subject.value_of('logging buffered').to_s
+      bytes = setting[/\A(?:(?:discriminator \S+|xml) )?(\d+)(?: |\z)/, 1].to_i
+      expect(bytes).to be > 7, 'Specify a buffer size. Values 0 through 7 are severity levels.'
+      expect(minimum).to be > 0, 'Set required_audit_buffer_bytes to the organization-required minimum.'
+      expect(bytes).to be >= minimum
+    end
+  end
 end

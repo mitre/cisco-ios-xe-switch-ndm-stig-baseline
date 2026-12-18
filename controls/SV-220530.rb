@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 control 'SV-220530' do
   title 'The Cisco switch must be configured to generate audit records containing the full-text recording of privileged commands.'
   desc 'Reconstruction of harmful events or forensic analysis is not possible if audit records do not contain enough information.
@@ -33,4 +35,8 @@ SW4(config-archive-log-cfg)#end'
   tag legacy: ['SV-110515', 'V-101411']
   tag cci: ['CCI-000135']
   tag nist: ['AU-3 (1)']
+
+  describe cisco_ios_running_config('archive', 'log config') do
+    it { should have_line('logging enable'), 'The archive log config section lacks logging enable.' }
+  end
 end

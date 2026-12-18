@@ -11,7 +11,10 @@ version: 3.6.0
 supports:
   - platform: cisco_ios
   - platform: cisco_ios_xe
-depends: []
+depends:
+  - name: inspec-cisco-ios-resources
+    gem: inspec-cisco-ios-resources
+    version: '0.1.0'
 inspec_version: ">= 7.0"
 
 
@@ -31,4 +34,253 @@ inspec_version: ">= 7.0"
 # overrides instead.
 ###
 
-inputs: []
+inputs:
+  # SV-220518
+  - name: maximum_management_sessions
+    description: 'Maximum number of concurrent management sessions the site allows. Set to 0 if the site
+      has not supplied a limit.'
+    type: Numeric
+    value: 0
+
+  # SV-220518
+  - name: session_limit_platforms
+    description: 'Whether each switch model and IOS release supports the VTY session-limit command. Use
+      the exact model as the outer key, the release as the inner key, and true or false as the value.'
+    type: Hash
+    value: {}
+
+  # SV-220523
+  - name: management_networks
+    description: 'IPv4 and IPv6 source addresses or CIDR networks the site allows for administrative
+      access.'
+    type: Array
+    value: []
+
+  # SV-220524
+  - name: login_block_seconds
+    description: 'Minimum number of seconds the switch must block logins after too many failed attempts.'
+    type: Numeric
+    value: 900
+
+  # SV-220524
+  - name: login_attempt_limit
+    description: 'Maximum number of consecutive failed login attempts allowed before the switch blocks
+      logins.'
+    type: Numeric
+    value: 3
+
+  # SV-220524
+  - name: login_attempt_window_seconds
+    description: 'Minimum number of seconds over which the switch must count failed login attempts toward
+      a lockout.'
+    type: Numeric
+    value: 120
+
+  # SV-220534
+  - name: site_service_policy
+    description: 'Site policy for prohibited services. Supply the policy reference in reference and any
+      additional global IOS command prefixes in prohibited_commands. Use an empty list if the site
+      prohibits no additional commands.'
+    type: Hash
+    value: {}
+    sensitive: true
+
+  # SV-220534
+  - name: legacy_call_home_exception
+    description: 'Evidence that this switch requires call-home for legacy Smart Licensing. Supply the
+      exact model and release, the documented requirement in legacy_requirement_reference, and proof of
+      licensing use in licensing_use_reference.'
+    type: Hash
+    value: {}
+    sensitive: true
+
+  # SV-220535
+  - name: troubleshooting_privilege_level
+    description: 'Minimum IOS privilege level (1 to 15) needed to troubleshoot connectivity to the
+      authentication server. Set to 0 for manual review of accounts below level 15.'
+    type: Numeric
+    value: 0
+
+  # SV-220535
+  - name: last_resort_custody_reference
+    description: 'Assessor-verified document reference for how the site safeguards the recovery
+      credential in an audited, sealed envelope or in restricted, centrally monitored electronic storage.'
+    type: String
+    value: ''
+    sensitive: true
+
+  # SV-220535, SV-220537, SV-220538, SV-220539, SV-220540, SV-220541, SV-220542
+  - name: password_provisioning_reference
+    description: 'Assessor-verified document reference showing how the site enforces password length,
+      composition, and change requirements when setting local account and enable secrets that the switch
+      stores as hashes.'
+    type: String
+    value: ''
+    sensitive: true
+
+  # SV-220537
+  - name: password_min_length
+    description: 'Minimum password length in characters required by the active Common Criteria password
+      policy.'
+    type: Numeric
+    value: 15
+
+  # SV-220538
+  - name: password_min_uppercase
+    description: 'Minimum number of uppercase letters required in a password.'
+    type: Numeric
+    value: 1
+
+  # SV-220539
+  - name: password_min_lowercase
+    description: 'Minimum number of lowercase letters required in a password.'
+    type: Numeric
+    value: 1
+
+  # SV-220540
+  - name: password_min_numeric
+    description: 'Minimum number of digits required in a password.'
+    type: Numeric
+    value: 1
+
+  # SV-220541
+  - name: password_min_special
+    description: 'Minimum number of special characters required in a password.'
+    type: Numeric
+    value: 1
+
+  # SV-220542
+  - name: password_min_changed_positions
+    description: 'Minimum number of character positions that must differ between the old and new
+      passwords.'
+    type: Numeric
+    value: 8
+
+  # SV-220544
+  - name: management_idle_timeout_seconds
+    description: 'Maximum number of seconds a management session may be idle before the switch
+      disconnects it.'
+    type: Numeric
+    value: 300
+
+  # SV-220547
+  - name: required_audit_buffer_bytes
+    description: 'Minimum size in bytes the site requires for the local logging buffer. Set to 0 for
+      manual review of the required size.'
+    type: Numeric
+    value: 0
+
+  # SV-220549
+  - name: minimum_ntp_sources
+    description: 'Minimum number of distinct authoritative NTP servers or peers the switch must use.'
+    type: Numeric
+    value: 2
+
+  # SV-220549
+  - name: ntp_authoritative_sites
+    description: 'Geographic region for each approved NTP server or peer, keyed by IP address or
+      hostname. The control uses the regions to verify that time sources span at least two regions.'
+    type: Hash
+    value: {}
+
+  # SV-220554
+  - name: approved_ntp_key_algorithms
+    description: 'IOS algorithm names allowed for the keys that authenticate NTP sources.'
+    type: Array
+    value:
+      - 'cmac-aes-128'
+      - 'hmac-sha2-256'
+      - 'hmac-sha2-384'
+      - 'hmac-sha2-512'
+
+  # SV-220552
+  - name: approved_snmp_authentication
+    description: 'HMAC authentication protocols allowed for SNMPv3 users. Enter names from show snmp user
+      in uppercase without spaces or hyphens.'
+    type: Array
+    value:
+      - 'SHA'
+      - 'SHA224'
+      - 'SHA256'
+      - 'SHA384'
+      - 'SHA512'
+
+  # SV-220553
+  - name: approved_snmp_privacy
+    description: 'Encryption protocols allowed for SNMPv3 users. Enter names from show snmp user in
+      uppercase without spaces or hyphens.'
+    type: Array
+    value:
+      - 'AES128'
+      - 'AES192'
+      - 'AES256'
+
+  # SV-220555
+  - name: approved_ssh_macs
+    description: 'Message authentication algorithms the SSHv2 server may offer, using their exact SSH
+      names.'
+    type: Array
+    value:
+      - 'hmac-sha2-256'
+      - 'hmac-sha2-512'
+      - 'hmac-sha2-256-etm@openssh.com'
+      - 'hmac-sha2-512-etm@openssh.com'
+
+  # SV-220556
+  - name: approved_ssh_ciphers
+    description: 'Encryption ciphers the SSHv2 server may offer, using their exact SSH names.'
+    type: Array
+    value:
+      - 'aes128-ctr'
+      - 'aes192-ctr'
+      - 'aes256-ctr'
+      - 'aes128-gcm'
+      - 'aes256-gcm'
+      - 'aes128-gcm@openssh.com'
+      - 'aes256-gcm@openssh.com'
+
+  # SV-220552, SV-220553, SV-220555, SV-220556
+  - name: fips_validation_records
+    description: 'Assessor-verified FIPS records for the switch. Each record identifies the model,
+      version, serial_number (processor board ID), and module certificate. List ssh or snmp or both in
+      services and set approved_mode to true or false. Document any SSH hmac-sha1 exception in
+      legacy_ssh_sha1_reason.'
+    type: Array
+    value: []
+
+  # SV-220565
+  - name: minimum_authentication_servers
+    description: 'Minimum number of distinct authentication servers available through the primary login
+      method on each management path.'
+    type: Numeric
+    value: 2
+
+  # SV-220567
+  - name: approved_pki_providers
+    description: 'Approved certificate providers. Each record pairs the issuer with its enrollment_url
+      and identifies the applicable certificate policy in policy. For issuer, join the IOS distinguished
+      name lines with a comma and a space.'
+    type: Array
+    value: []
+
+  # SV-220568
+  - name: minimum_central_syslog_servers
+    description: 'Minimum number of distinct central syslog servers that must receive messages from the
+      switch.'
+    type: Numeric
+    value: 2
+
+  # SV-220568
+  - name: central_syslog_servers
+    description: 'IP addresses or hostnames of the central syslog servers the site designates to receive
+      switch logs.'
+    type: Array
+    value: []
+
+  # SV-220569
+  - name: ios_release_support
+    description: 'Cisco support records for the exact switch model and IOS version. Each record gives the
+      Cisco HTTPS URL in source, the inclusive dates verified_on and valid_until (YYYY-MM-DD), and a true
+      or false supported value.'
+    type: Array
+    value: []

@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 control 'SV-220548' do
   title 'The Cisco switch must be configured to generate an alert for all audit failure events.'
   desc 'It is critical for the appropriate personnel to be aware if a system is at risk of failing to process audit logs as required. Without a real-time alert, security personnel may be unaware of an impending failure of the audit capability and system operation may be adversely affected.
@@ -27,4 +29,15 @@ Note: The parameter "critical" can replaced with a lesser severity level (i.e., 
   tag legacy: ['SV-110551', 'V-101447']
   tag cci: ['CCI-001858', 'CCI-003831']
   tag nist: ['AU-5 (2)', 'AU-9 b']
+
+  describe cisco_ios_running_config do
+    it { should_not have_line('no logging on'), 'Logging is disabled.' }
+    it { should_not have_line('no logging trap'), 'Syslog forwarding is disabled.' }
+
+    it 'forwards critical, alert and emergency events' do
+      severity = subject.value_of('logging trap') || 'informational'
+      expect(severity).to match(/\A(?:[2-7]|critical|errors?|warnings?|notices?|notifications?|informational|debugging)\z/),
+                          "The logging trap threshold #{severity} excludes required audit events."
+    end
+  end
 end

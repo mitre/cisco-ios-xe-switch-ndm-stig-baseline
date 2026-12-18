@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 control 'SV-220537' do
   title 'The Cisco switch must be configured to enforce a minimum 15-character password length.'
   desc 'Password complexity, or strength, is a measure of the effectiveness of a password in resisting attempts at guessing and brute-force attacks. Password length is one factor of several that helps to determine strength and how long it takes to crack a password.
@@ -29,4 +31,19 @@ SW1(config-cc-policy)#exit'
   tag legacy: ['SV-110529', 'V-101425']
   tag cci: ['CCI-004066']
   tag nist: ['IA-5 (1) (h)']
+
+  policies = cisco_ios_running_config.sections('aaa common-criteria policy')
+
+  describe 'Common Criteria password policies' do
+    it 'requires at least 15 characters in every policy' do
+      offenders = policies.filter_map do |policy|
+        puts offenders
+        length = policy.value_of('min-length')
+        next if length.to_i >= 15
+
+        "#{policy.value} (min-length #{length || 'not configured'})"
+      end
+      expect(offenders).to be_empty, "Policies must require at least 15 characters: #{offenders.join(', ')}"
+    end
+  end
 end

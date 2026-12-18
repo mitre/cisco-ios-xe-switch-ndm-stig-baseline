@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 control 'SV-220567' do
   title 'The Cisco switch must be configured to obtain its public key certificates from an appropriate certificate policy through an approved service provider.'
   desc 'For user certificates, each organization obtains certificates from an approved, shared service provider, as required by OMB policy. For federal agencies operating a legacy public key infrastructure cross-certified with the Federal Bridge Certification Authority at medium assurance or higher, this Certification Authority (CA) will suffice.'
@@ -26,4 +28,21 @@ SW2(ca-trustpoint)#enrollment url http://trustpoint1.example.com'
   tag legacy: ['SV-110589', 'V-101485']
   tag cci: ['CCI-001159', 'CCI-004909']
   tag nist: ['SC-17 a', 'SC-17 b']
+
+  only_if('No PKI trustpoints or certificate chains are configured.', impact: 0.0) {
+    cisco_ios_running_config.has_section?(/\Acrypto pki (?:trustpoint|certificate chain) /)
+  }
+
+  approved = input('approved_pki_providers').filter_map do |provider|
+    provider.is_a?(Hash) ? provider['enrollment_url'] : provider
+  end
+
+  describe cisco_ios_running_config do
+    it { should have_section('crypto pki trustpoint'), 'No CA trustpoint is configured for the certificate chains.' }
+
+    it 'uses an approved enrollment URL for every trustpoint' do
+      offenders = subject.sections('crypto pki trustpoint').reject { |point| approved.include?(point.value_of('enrollment url')) }
+      expect(offenders).to be_empty, "Trustpoints with missing or unapproved enrollment URLs: #{offenders.map(&:value).join(', ')}."
+    end
+  end
 end

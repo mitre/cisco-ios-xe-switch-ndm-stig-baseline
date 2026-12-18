@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 control 'SV-220555' do
   title 'The Cisco switch must be configured to use FIPS-validated Keyed-Hash Message Authentication Code (HMAC) to protect the integrity of remote maintenance sessions.'
   desc 'Unapproved mechanisms that are used for authentication to the cryptographic module are not verified and therefore cannot be relied upon to provide confidentiality or integrity, and DoD data may be compromised.
@@ -35,4 +37,18 @@ SW1(config)#iip ssh server algorithm mac hmac-sha2-512 hmac-sha2-256'
   tag legacy: ['SV-110565', 'V-101461']
   tag cci: ['CCI-002890', 'CCI-001941']
   tag nist: ['MA-4 (6)', 'IA-2 (8)']
+
+  approved = input('approved_ssh_macs')
+
+  describe cisco_ios_running_config do
+    it { should have_line('ip ssh version 2'), 'SSH version 2 is required.' }
+
+    it 'allows only approved HMAC algorithms for SSH' do
+      macs = subject.value_of('ip ssh server algorithm mac').to_s.split
+      expect(macs).not_to be_empty, 'The SSH MAC algorithm list is missing.'
+
+      unapproved = macs - approved
+      expect(unapproved).to be_empty, "Unapproved SSH MAC algorithms: #{unapproved.join(', ')}."
+    end
+  end
 end

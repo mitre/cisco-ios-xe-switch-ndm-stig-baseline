@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 control 'SV-220556' do
   title 'The Cisco switch must be configured to implement cryptographic mechanisms to protect the confidentiality of remote maintenance sessions.'
   desc 'This requires the use of secure protocols instead of their unsecured counterparts, such as SSH instead of telnet, SCP instead of FTP, and HTTPS instead of HTTP. If unsecured protocols (lacking cryptographic mechanisms) are used for sessions, the contents of those sessions will be susceptible to eavesdropping, potentially putting sensitive data (including administrator passwords) at risk of compromise and potentially allowing hijacking of maintenance sessions.'
@@ -22,4 +24,17 @@ SW1(config)#iip ssh server algorithm encryption aes256-ctr aes192-ctr aes128-ctr
   tag legacy: ['SV-110567', 'V-101463']
   tag cci: ['CCI-003123']
   tag nist: ['MA-4 (6)']
+
+  approved = input('approved_ssh_ciphers')
+
+  describe cisco_ios_running_config do
+    it { should have_line('ip ssh version 2'), 'SSH version 2 is required.' }
+
+    it 'allows only approved SSH encryption algorithms' do
+      ciphers = subject.value_of('ip ssh server algorithm encryption').to_s.split
+      expect(ciphers).not_to be_empty, 'The SSH encryption algorithm list is missing.'
+      unapproved = ciphers - approved
+      expect(unapproved).to be_empty, "Unapproved SSH encryption algorithms: #{unapproved.join(', ')}."
+    end
+  end
 end

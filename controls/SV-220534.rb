@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 control 'SV-220534' do
   title 'The Cisco switch must be configured to prohibit the use of all unnecessary and nonsecure functions and services.'
   desc 'Network devices are capable of providing a wide variety of functions and services. Some of the functions and services provided by default may not be necessary to support essential organizational operations. Additionally, it is sometimes convenient to provide multiple services from a single component (e.g., email and web services); however, doing so increases risk over limiting the services provided by any one component.
@@ -54,4 +56,19 @@ SW2(config)#end'
   tag legacy: ['SV-110523', 'V-101419']
   tag cci: ['CCI-000382']
   tag nist: ['CM-7 b']
+
+  prohibited = input('prohibited_services')
+  legacy = input('legacy_call_home_exception')
+
+  describe cisco_ios_running_config do
+    it 'disables unnecessary and nonsecure services' do
+      enabled = prohibited.select { |service| subject.has_section?(service) }
+      if subject.has_line?('service call-home')
+        exempt = !legacy.empty? && !subject.has_line?('license smart transport smart') &&
+                 legacy['model'] == cisco_ios.model && legacy['release'] == cisco_ios.version
+        enabled << 'service call-home' unless exempt
+      end
+      expect(enabled).to be_empty, "Enabled unnecessary or nonsecure services: #{enabled.join(', ')}."
+    end
+  end
 end

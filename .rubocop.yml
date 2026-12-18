@@ -6,7 +6,7 @@ AllCops:
 Layout/LineLength:
   Max: 1500
   AllowURI: true
-  AllowCopDirectives: true
+  IgnoreCopDirectives: true
 
 Naming/FileName:
   Enabled: false

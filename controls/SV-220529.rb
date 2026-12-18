@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 control 'SV-220529' do
   title 'The Cisco switch must produce audit records containing information to establish where the events occurred.'
   desc 'In order to compile an accurate risk assessment and provide forensic analysis, it is essential for security personnel to know where events occurred, such as device hardware components, device software modules, session identifiers, filenames, host names, and functionality.
@@ -26,4 +28,8 @@ SW1(config-ext-nacl)#deny icmp any any log-input'
   tag legacy: ['SV-110513', 'V-101409']
   tag cci: ['CCI-000132']
   tag nist: ['AU-3 c']
+
+  describe cisco_ios_running_config('ip access-list extended BLOCK_INBOUND') do
+    it { should have_line('deny icmp any any log-input') }
+  end
 end

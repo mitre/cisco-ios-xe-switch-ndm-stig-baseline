@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 control 'SV-220533' do
   title 'The Cisco switch must be configured to limit privileges to change the software resident within software libraries.'
   desc 'Changes to any software components of the network device can have significant effects on the overall security of the network. Therefore, only qualified and authorized individuals should be allowed administrative access to the network device for implementing any changes or upgrades. If the network device were to enable non-authorized users to make changes to software libraries, those changes could be implemented without undergoing testing, validation, and approval.'
@@ -29,4 +31,15 @@ SW4(config)#file privilege 15'
   tag legacy: ['SV-110521', 'V-101417']
   tag cci: ['CCI-001499']
   tag nist: ['CM-5 (6)']
+
+  only_if('Persistent logging is disabled.', impact: 0.0) {
+    cisco_ios_running_config.has_section?('logging persistent')
+  }
+
+  required = input('file_privilege_level')
+  describe cisco_ios_running_config do
+    it "requires file privilege #{required} when persistent logging is enabled" do
+      expect(subject.value_of('file privilege') || '15').to eq(required.to_s), "File privilege must be #{required}."
+    end
+  end
 end

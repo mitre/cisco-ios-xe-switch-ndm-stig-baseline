@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 control 'SV-220518' do
   title 'The Cisco switch must be configured to limit the number of concurrent management sessions to an organization-defined number.'
   desc 'Device management includes the ability to control the number of administrators and management sessions that manage a device. Limiting the number of allowed administrators and sessions per administrator based on account type, role, or access type is helpful in limiting risks related to DoS attacks.
@@ -46,4 +48,36 @@ SW4(config)#transport input none'
   tag legacy: ['SV-110473', 'V-101369']
   tag cci: ['CCI-000054']
   tag nist: ['AC-10']
+
+  evidence = ndm_evidence
+  maximum = input('maximum_management_sessions')
+  platforms = input('session_limit_platforms')
+  describe 'Concurrent management sessions' do
+    it 'enforces the site limit on every enabled management access path' do
+      config = evidence.config
+      lines = NdmAccess.active_vty(config)
+      limits = lines.filter_map { |line| line.value_of('session-limit') }
+      web_enabled = config.has_line?('ip http secure-server') || config.has_line?('ip http server')
+      # IOS XE uses a limit of five when ip http max-connections is omitted.
+      limits << (config.value_of('ip http max-connections') || '5') if web_enabled
+      expect(limits.all? { |s| s.match?(/\A[1-9]\d*\z/) }).to be(true), 'An enabled service has no positive session limit.'
+      fallback = lines.any? { |line| line.value_of('session-limit').nil? }
+      if fallback && !platforms.empty?
+        model, release = NdmCrypto.device_identity(evidence)
+        supported = platforms.dig(model, release)
+        expect(supported).not_to be(true), 'A VTY range lacks session-limit on a platform that supports it.'
+      end
+      evidence.manual_review 'Supply maximum_management_sessions from the organization’s approved session policy.' unless maximum > 0
+      expect(limits.all? { |s| s.to_i <= maximum }).to be(true), 'A configured limit exceeds the approved maximum.'
+      evidence.manual_review 'Verify the device’s VTY inventory; no line vty sections were available.' if config.sections(/^line vty /).empty?
+      if fallback
+        count = lines.sum do |line|
+          first, last = line.args.drop(2).map(&:to_i)
+          (last || first) - first + 1
+        end
+        expect(count).to be <= maximum
+        evidence.manual_review 'Supply documented session-limit support for this exact model and release.' unless supported == false
+      end
+    end
+  end
 end

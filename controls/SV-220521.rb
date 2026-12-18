@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 control 'SV-220521' do
   title 'The Cisco switch must be configured to automatically audit account disabling actions.'
   desc 'Account management, as a whole, ensures access to the network device is being controlled in a secure manner by granting access to only authorized personnel. Auditing account disabling actions will support account management procedures. When device management accounts are disabled, user or service accessibility may be affected. Auditing also ensures authorized active accounts remain enabled and available for use when required.'
@@ -31,4 +33,8 @@ SW4(config-archive-log-cfg)#end'
   tag legacy: ['SV-110497', 'V-101393']
   tag cci: ['CCI-001404']
   tag nist: ['AC-2 (4)']
+
+  describe cisco_ios_running_config('archive', 'log config') do
+    it { should have_line('logging enable'), 'The archive log config section lacks logging enable.' }
+  end
 end

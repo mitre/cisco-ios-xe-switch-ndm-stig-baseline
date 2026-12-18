@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 control 'SV-220525' do
   title 'The Cisco switch must be configured to display the Standard Mandatory DoD Notice and Consent Banner before granting access to the device.'
   desc 'Display of the DoD-approved use notification before granting access to the network device ensures privacy and security notification verbiage used is consistent with applicable federal laws, executive orders, directives, policies, regulations, standards, and guidance.
@@ -52,4 +54,13 @@ SW1(config)#end"
   tag legacy: ['SV-110505', 'V-101401']
   tag cci: ['CCI-000048']
   tag nist: ['AC-8 a']
+
+  expected_banner = input('banner_message_text').gsub(/\s+/, '')
+
+  describe cisco_ios_running_config do
+    it 'displays the complete prescribed notice' do
+      banner = subject.section('banner login')&.body.to_s.gsub(/\s+/, '')
+      expect(banner).to eq(expected_banner), 'The login banner does not match the complete prescribed text in banner_message_text.'
+    end
+  end
 end

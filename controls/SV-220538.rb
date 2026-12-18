@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 control 'SV-220538' do
   title 'The Cisco switch must be configured to enforce password complexity by requiring that at least one uppercase character be used.'
   desc 'Use of a complex passwords helps to increase the time and resources required to compromise the password. Password complexity, or strength, is a measure of the effectiveness of a password in resisting attempts at guessing and brute-force attacks.
@@ -31,4 +33,18 @@ SW1(config-cc-policy)#exit'
   tag legacy: ['SV-110531', 'V-101427']
   tag cci: ['CCI-004066']
   tag nist: ['IA-5 (1) (h)']
+
+  policies = cisco_ios_running_config.sections('aaa common-criteria policy')
+
+  describe 'Common Criteria password policies' do
+    it 'requires at least 1 uppercase character in every policy' do
+      offenders = policies.filter_map do |policy|
+        count = policy.value_of('upper-case')
+        next if count.to_i >= 1
+
+        "#{policy.value} (upper-case #{count || 'not configured'})"
+      end
+      expect(offenders).to be_empty, "Policies must require at least 1 uppercase character: #{offenders.join(', ')}"
+    end
+  end
 end

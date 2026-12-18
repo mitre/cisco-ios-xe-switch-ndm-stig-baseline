@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 control 'SV-220535' do
   title 'The Cisco switch must be configured with only one local account to be used as the account of last resort in the event the authentication server is unavailable.'
   desc "Authentication for administrative (privileged level) access to the device is required at all times. An account can be created on the device's local database for use when the authentication server is down or connectivity between the device and the authentication server is not operable. This account is referred to as the account of last resort since it is intended to be used as a last resort and when immediate administrative access is absolutely necessary.
@@ -37,4 +39,26 @@ SW2(config)#aaa authentication login default group tacacs+ local'
   tag legacy: ['SV-110525', 'V-101421']
   tag cci: ['CCI-001358', 'CCI-002111']
   tag nist: ['AC-2 (7) (a)', 'AC-2 a']
+
+  evidence = ndm_evidence
+  required_privilege = input('troubleshooting_privilege_level')
+
+  describe 'The local account of last resort' do
+    it 'should be uniquely configured, able to troubleshoot and reachable after remote AAA failure' do
+      config = evidence.config
+      users = NdmLocalAccess.accounts(config)
+      expect(users.size).to eq(1), 'Exactly one local account is required.'
+      user = users.values.first
+      expect(NdmLocalAccess.policy_for(config, user)).not_to be_nil, 'The local account lacks a defined Common Criteria policy.'
+      expect(user['credential_present'] && !user['nopassword']).to be_truthy, 'The last-resort account lacks a local credential.'
+      expect(user['one-time']).not_to be_truthy, 'A one-time account cannot provide continued last-resort access.'
+      methods = NdmLocalAccess.login_methods(config)
+      fallback = methods.any? && methods.all? { |list| NdmLocalAccess.remote_then_local?(config, list) }
+      expect(fallback).to be(true), 'An active management path lacks remote AAA followed by local fallback.'
+      privilege = user.fetch('privilege', '1').to_i
+      evidence.manual_review 'Supply the site-verified minimum privilege level that grants authentication-server troubleshooting commands.' unless privilege == 15 || required_privilege.between?(1, 15)
+      expect(privilege).to be >= required_privilege
+      evidence.manual_review NdmLocalAccess::HASH_PROVISIONING_REVIEW if NdmLocalAccess.hashed_local_credentials?(config)
+    end
+  end
 end

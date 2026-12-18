@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 control 'SV-220560' do
   title 'The Cisco switch must be configured to generate audit records when successful/unsuccessful logon attempts occur.'
   desc 'Without generating audit records that are specific to the security and mission needs of the organization, it would be difficult to establish, correlate, and investigate the events relating to an incident or identify those responsible for one.
@@ -25,4 +27,9 @@ R5(config)#login on-success log'
   tag legacy: ['SV-110575', 'V-101471']
   tag cci: ['CCI-000172']
   tag nist: ['AU-12 c']
+
+  describe cisco_ios_running_config do
+    it { should have_line('login on-failure log') }
+    it { should have_line('login on-success log') }
+  end
 end

@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 control 'SV-220544' do
   title 'The Cisco switch must be configured to terminate all network connections associated with device management after five minutes of inactivity.'
   desc 'Terminating an idle session within a short time period reduces the window of opportunity for unauthorized personnel to take control of a management session enabled on the console or console port that has been left unattended. In addition, quickly terminating an idle session will also free up resources committed by the managed network element.
@@ -37,4 +39,26 @@ SW2(config)#ip http timeout-policy idle 300 life nnnn requests nn'
   tag legacy: ['SV-110543', 'V-101439']
   tag cci: ['CCI-001133']
   tag nist: ['SC-10']
+
+  maximum = input('management_idle_timeout_seconds')
+
+  describe cisco_ios_running_config do
+    it { should have_line('ip http secure-server'), 'The HTTPS management server is not configured.' }
+
+    it "limits HTTPS inactivity to #{maximum} seconds" do
+      idle = subject.value_of('ip http timeout-policy idle').to_s.split.first.to_i
+      expect(idle).to be_between(1, maximum), "HTTPS idle timeout must be between 1 and #{maximum} seconds, found #{idle}."
+    end
+
+    it "limits console and VTY inactivity to #{maximum} seconds" do
+      offenders = subject.sections(/\Aline (?:con|console|vty) /).filter_map do |line|
+        timeout = line.value_of('exec-timeout')
+        minutes, seconds = timeout.to_s.split.map(&:to_i)
+        next if ((minutes.to_i * 60) + seconds.to_i).between?(1, maximum)
+
+        "#{line.line} (exec-timeout #{timeout || 'not configured'})"
+      end
+      expect(offenders).to be_empty, "Invalid or missing idle timeouts: #{offenders.join(', ')}."
+    end
+  end
 end

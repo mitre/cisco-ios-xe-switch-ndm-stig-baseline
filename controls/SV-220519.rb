@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 control 'SV-220519' do
   title 'The Cisco switch must be configured to automatically audit account creation.'
   desc 'Upon gaining access to a network device, an attacker will often first attempt to create a persistent method of reestablishing access. One way to accomplish this is to create a new account. Notification of account creation helps to mitigate this risk. Auditing account creation provides the necessary reconciliation that account management procedures are being followed. Without this audit trail, personnel without the proper authorization may gain access to critical network nodes.'
@@ -31,4 +33,8 @@ SW4(config-archive-log-cfg)#end'
   tag legacy: ['SV-110475', 'V-101371']
   tag cci: ['CCI-000018']
   tag nist: ['AC-2 (4)']
+
+  describe cisco_ios_running_config('archive', 'log config') do
+    it { should have_line('logging enable'), 'The archive log config section lacks logging enable.' }
+  end
 end

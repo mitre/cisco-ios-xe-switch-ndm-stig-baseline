@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 control 'SV-220545' do
   title 'The Cisco switch must be configured to automatically audit account enabling actions.'
   desc 'Once an attacker establishes initial access to a system, the attacker often attempts to create a persistent method of reestablishing access. One way to accomplish this is for the attacker to simply enable a new or disabled account. Notification of account enabling is one method for mitigating this risk. A comprehensive account management process will ensure an audit trail which documents the creation of application user accounts and notifies administrators and Information System Security Officers (ISSO). Such a process greatly reduces the risk that accounts will be surreptitiously created and provides logging that can be used for forensic purposes.'
@@ -31,4 +33,8 @@ SW4(config-archive-log-cfg)#end'
   tag legacy: ['SV-110545', 'V-101441']
   tag cci: ['CCI-002130']
   tag nist: ['AC-2 (4)']
+
+  describe cisco_ios_running_config('archive', 'log config') do
+    it { should have_line('logging enable'), 'The archive log config section lacks logging enable.' }
+  end
 end
