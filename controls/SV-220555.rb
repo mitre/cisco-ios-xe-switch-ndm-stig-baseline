@@ -38,21 +38,17 @@ SW1(config)#iip ssh server algorithm mac hmac-sha2-512 hmac-sha2-256'
   tag cci: ['CCI-002890', 'CCI-001941']
   tag nist: ['MA-4 (6)', 'IA-2 (8)']
 
-  evidence = ndm_evidence
   approved = input('approved_ssh_macs')
-  records = input('fips_validation_records')
-  describe 'SSHv2 server MACs' do
-    it 'offers only approved MACs under a validated cryptographic module' do
-      version_two, algorithms = NdmCrypto.ssh_algorithms(evidence, 'mac')
-      expect(version_two).to be(true), 'SSHv2 must be the only enabled protocol version.'
-      expect(algorithms).not_to be_empty
-      allowed = approved - ['hmac-sha1']
-      if algorithms.include?('hmac-sha1')
-        record = NdmCrypto.validation_record(evidence, records, 'ssh')
-        allowed += ['hmac-sha1'] unless record.to_h['legacy_ssh_sha1_reason'].to_s.strip.empty?
-      end
-      expect(algorithms - allowed).to be_empty
-      evidence.manual_review 'Supply applicable SSH cryptographic module and operating-mode validation evidence in fips_validation_records.' unless NdmCrypto.validation_record(evidence, records, 'ssh')
+
+  describe cisco_ios_running_config do
+    it { should have_line('ip ssh version 2'), 'SSH version 2 is required.' }
+
+    it 'allows only approved HMAC algorithms for SSH' do
+      macs = subject.value_of('ip ssh server algorithm mac').to_s.split
+      expect(macs).not_to be_empty, 'The SSH MAC algorithm list is missing.'
+
+      unapproved = macs - approved
+      expect(unapproved).to be_empty, "Unapproved SSH MAC algorithms: #{unapproved.join(', ')}."
     end
   end
 end

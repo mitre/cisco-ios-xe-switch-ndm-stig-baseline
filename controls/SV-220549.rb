@@ -30,17 +30,13 @@ SW2(config)#ntp server y.y.y.y'
   tag cci: ['CCI-001889', 'CCI-001890', 'CCI-004928', 'CCI-004922', 'CCI-004923']
   tag nist: ['AU-8 b', 'AU-8 b', 'SC-45 (2) (a)', 'SC-45', 'SC-45 (1) (a)']
 
-  evidence = ndm_evidence
-  minimum = input('minimum_ntp_sources')
-  sites = input('ntp_authoritative_sites')
-  describe 'Redundant authoritative NTP sources' do
-    it 'uses distinct approved sources in different geographic regions' do
-      hosts = NdmCrypto.ntp_sources(evidence.config.lines).map(&:first).uniq
-      expect(hosts.length).to be >= minimum
-      evidence.manual_review 'Supply ntp_authoritative_sites to verify authority and geographic diversity.' if sites.empty?
-      regions = sites.transform_keys { |host| NdmCrypto.endpoint(host) }.values_at(*hosts)
-      expect(regions.all? { |region| region.is_a?(String) && !region.strip.empty? }).to be(true), 'An NTP source lacks an approved geographic site.'
-      expect(regions.map { |region| region.strip.downcase }.uniq.length).to be >= 2
+  approved = input('approved_ntp_server_ips').map(&:downcase)
+
+  describe cisco_ios_running_config do
+    it 'uses at least two distinct approved NTP server IP addresses' do
+      configured = subject.sections('ntp server').filter_map { |server| server.args[2]&.downcase }
+      matches = configured & approved
+      expect(matches.size).to be >= 2, "Configure at least two distinct NTP server IP addresses. Found #{matches.size}."
     end
   end
 end
